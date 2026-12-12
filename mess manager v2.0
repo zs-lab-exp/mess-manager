@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MessManager — Free Mess &amp; Bazar Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+  <!-- Login Screen -->
+  <div id="loginScreen" class="min-h-[520px] min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-slate-50 to-indigo-50">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 sm:p-7 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="utensils" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">MessManager Login</h1>
+          <p class="text-xs text-slate-500">Enter your Member or Admin password</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="space-y-3.5">
+        <div>
+          <label for="loginPinInput" class="block text-xs font-medium text-slate-700 mb-1">Password</label>
+          <input id="loginPinInput" type="password" placeholder="Enter your password" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+        </div>
+        <div id="loginErrorMsg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer shadow-xs">
+          Login to MessManager
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 text-xs text-slate-400 text-center">
+        <p>Contact your mess admin if you need your password.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Container (hidden until logged in) -->
+  <div id="appContainer" class="hidden">
+    <!-- Top Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+            <i data-lucide="utensils" class="w-4 h-4"></i>
+          </div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900">MessManager</h1>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">
+              <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+              <span id="syncStatusText">Local Mode</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="loggedInUserBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"></span>
+          <button id="openPinModalBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Passwords">
+            <i data-lucide="key-round" class="w-4 h-4 text-emerald-600"></i>
+            <span class="hidden sm:inline">Passwords</span>
+          </button>
+          <button id="downloadPdfBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer shadow-xs">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            <span>Summary PDF</span>
+          </button>
+          <button id="syncNowBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Sync Now">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Sync</span>
+          </button>
+          <button id="openTrashBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Trash (7 Days)">
+            <i data-lucide="trash-2" class="w-4 h-4 text-slate-500"></i>
+            <span class="hidden sm:inline">Trash</span>
+            <span id="trashCountBadge" class="px-1.5 py-0.2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">0</span>
+          </button>
+          <button id="openResetBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-rose-600 hover:bg-rose-50 border border-slate-200 transition cursor-pointer" title="Reset Data">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+          <button id="logoutBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 transition cursor-pointer" title="Logout">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-2 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
+      <!-- Top KPI Cards -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+            <span>Whole Total Meal</span>
+            <i data-lucide="soup" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div id="kpiWholeMeal" class="text-2xl font-bold text-slate-900">0</div>
+          <p id="kpiMemberCount" class="text-xs text-slate-500 mt-1">0 members</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+            <span>Whole Total Bazar</span>
+            <i data-lucide="shopping-basket" class="w-4 h-4 text-amber-600"></i>
+          </div>
+          <div id="kpiWholeBazar" class="text-2xl font-bold text-slate-900">৳0</div>
+          <p class="text-xs text-slate-500 mt-1">Total meal deposit</p>
+        </div>
+
+        <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between text-emerald-800 text-xs font-semibold mb-1">
+            <span>Per Meal Cost</span>
+            <i data-lucide="calculator" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div id="kpiMealRate" class="text-2xl font-bold text-emerald-700">৳0.00</div>
+          <p class="text-xs text-emerald-700/80 mt-1">Total Bazar ÷ Meal</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+            <span>Others + Rent</span>
+            <i data-lucide="receipt" class="w-4 h-4 text-indigo-600"></i>
+          </div>
+          <div id="kpiTotalOthers" class="text-2xl font-bold text-slate-900">৳0</div>
+          <p class="text-xs text-slate-500 mt-1">Shared: <span id="kpiOthersPerPerson" class="font-semibold text-slate-700">৳0</span>/person</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs col-span-2 sm:col-span-1">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+            <span>Total Mess Cost</span>
+            <i data-lucide="wallet" class="w-4 h-4 text-rose-600"></i>
+          </div>
+          <div id="kpiGrandTotal" class="text-2xl font-bold text-slate-900">৳0</div>
+          <p class="text-xs text-slate-500 mt-1">Bazar + Others + Rent</p>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <nav class="bg-white rounded-2xl border border-slate-200 p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Mess sections">
+        <button type="button" role="tab" aria-selected="true" data-tab="summary" class="tab-btn flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Summary</span>
+        </button>
+        <button id="tabBtnMeals" type="button" role="tab" aria-selected="false" data-tab="meals" class="tab-btn flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          <i data-lucide="utensils-crossed" class="w-4 h-4"></i>
+          <span>Total Meals &amp; Bazar</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="bazarEntry" class="tab-btn flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <span>Bazar Entry</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="others" class="tab-btn flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>Others &amp; Rent</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="members" class="tab-btn flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Members</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: SUMMARY -->
+      <section id="tab-summary" class="tab-panel space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="messMonthSelect" class="text-xs font-medium text-slate-500 uppercase tracking-wider">Month:</label>
+            <select id="messMonthSelect" class="px-2.5 py-1.5 text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 w-44"></select>
+            <div id="addNewMonthWrap" class="flex items-center gap-1.5">
+              <input id="newMonthPicker" type="month" class="px-2 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="addNewMonthBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-white hover:bg-slate-900 transition cursor-pointer">Open Month</button>
+            </div>
+          </div>
+          <form id="quickAddMemberForm" class="flex items-center gap-2 w-full sm:w-auto">
+            <input id="quickMemberName" type="text" placeholder="Add people by name..." class="flex-1 sm:w-56 px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+            <button type="submit" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Add</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- 1. Meal Summary -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900">1. Meal Summary</h2>
+              <p class="text-xs text-slate-500">Name &rarr; Total Meal &rarr; Total Bazar &rarr; Total Meal Cost &rarr; Due (Given or Taken)</p>
+            </div>
+            <span id="summaryMealRateBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Per Meal: ৳0</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px] sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-[10px] sm:text-xs uppercase tracking-tight sm:tracking-wider border-b border-slate-200">
+                  <th class="py-2.5 px-1.5 sm:px-4 font-semibold">Name</th>
+                  <th class="py-2.5 px-1 sm:px-3 font-semibold text-right">Meal</th>
+                  <th class="py-2.5 px-1 sm:px-3 font-semibold text-right">Bazar</th>
+                  <th class="py-2.5 px-1 sm:px-3 font-semibold text-right">Cost</th>
+                  <th class="py-2.5 px-1.5 sm:px-4 font-semibold text-right">Due</th>
+                </tr>
+              </thead>
+              <tbody id="mealSummaryBody" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="mealSummaryFoot" class="bg-slate-50 font-semibold text-slate-800 border-t border-slate-200"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. Others & Home Rent Summary -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900">2. Others &amp; Home Rent Summary</h2>
+              <p class="text-xs text-slate-500">Name &rarr; Utility, Bua, Wifi, Others Cost &rarr; Rent &rarr; Paid &rarr; Due (Given or Taken)</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px] sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-[10px] sm:text-xs uppercase tracking-tight sm:tracking-wider border-b border-slate-200">
+                  <th class="py-2.5 px-1.5 sm:px-4 font-semibold">Name</th>
+                  <th class="py-2.5 px-1 sm:px-3 font-semibold text-right">Others</th>
+                  <th class="py-2.5 px-1 sm:px-3 font-semibold text-right">Rent</th>
+                  <th class="py-2.5 px-1 sm:px-3 font-semibold text-right">Paid</th>
+                  <th class="py-2.5 px-1.5 sm:px-4 font-semibold text-right">Due</th>
+                </tr>
+              </thead>
+              <tbody id="othersSummaryBody" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="othersSummaryFoot" class="bg-slate-50 font-semibold text-slate-800 border-t border-slate-200"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. Total Due -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900">3. Total Due (Final Settlement)</h2>
+              <p class="text-xs text-slate-500">Combined Meal Due + Others &amp; Rent Due per member</p>
+            </div>
+            <button id="summaryPdfInlineBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+              <span>Download PDF</span>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px] sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-[10px] sm:text-xs uppercase tracking-tight sm:tracking-wider border-b border-slate-200">
+                  <th class="py-2.5 px-1.5 sm:px-4 font-semibold">Name</th>
+                  <th class="py-2.5 px-1 sm:px-3 font-semibold text-right">Meal Due</th>
+                  <th class="py-2.5 px-1 sm:px-3 font-semibold text-right">Others Due</th>
+                  <th class="py-2.5 px-1.5 sm:px-4 font-semibold text-right">Total Due</th>
+                </tr>
+              </thead>
+              <tbody id="totalDueBody" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="totalDueFoot" class="bg-slate-50 font-semibold text-slate-800 border-t border-slate-200"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MEALS & BAZAR -->
+      <section id="tab-meals" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <h2 class="text-sm sm:text-base font-semibold text-slate-900 mb-3">Add Meal &amp; Bazar Entry</h2>
+          <form id="addMealForm" class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+            <div>
+              <label for="mealDate" class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+              <input id="mealDate" type="date" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+            </div>
+            <div>
+              <label for="mealMember" class="block text-xs font-medium text-slate-600 mb-1">Member</label>
+              <select id="mealMember" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required></select>
+            </div>
+            <div>
+              <label for="mealBazarAmount" class="block text-xs font-medium text-slate-600 mb-1">Total Bazar (৳)</label>
+              <input id="mealBazarAmount" type="number" step="1" min="0" placeholder="0" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="mealCount" class="block text-xs font-medium text-slate-600 mb-1">Meal Count</label>
+              <input id="mealCount" type="number" step="0.5" min="0" placeholder="0" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Save Entry</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-900">Meal History</h3>
+            <span id="mealEntriesCount" class="text-xs text-slate-500">0 entries</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                  <th class="py-2.5 px-4 font-semibold">Date</th>
+                  <th class="py-2.5 px-4 font-semibold">Member</th>
+                  <th class="py-2.5 px-4 font-semibold text-right">Meals</th>
+                  <th class="py-2.5 px-4 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="mealListBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-900">Bazar History</h3>
+            <span id="bazarEntriesCount" class="text-xs text-slate-500">0 entries</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                  <th class="py-2.5 px-4 font-semibold">Date</th>
+                  <th class="py-2.5 px-4 font-semibold">Member</th>
+                  <th class="py-2.5 px-4 font-semibold">Note</th>
+                  <th class="py-2.5 px-4 font-semibold text-right">Amount</th>
+                  <th class="py-2.5 px-4 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="bazarListBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BAZAR ENTRY (Personal Itemized List for Logged-In User) -->
+      <section id="tab-bazarEntry" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900">Bazar Entry List</h2>
+              <p class="text-xs text-slate-500">Entry will be saved strictly under <strong id="bazarEntryOwnerLabel" class="text-emerald-700">your name</strong></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="bazarEntryDate" class="text-xs font-medium text-slate-600">Date:</label>
+              <input id="bazarEntryDate" type="date" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <form id="bazarItemListForm" class="space-y-4">
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-[11px] sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 text-[10px] sm:text-xs uppercase tracking-tight sm:tracking-wider border-b border-slate-200">
+                    <th class="py-2 px-1.5 sm:px-3 font-semibold">Item</th>
+                    <th class="py-2 px-1 sm:px-3 font-semibold">Qty</th>
+                    <th class="py-2 px-1 sm:px-3 font-semibold">Unit</th>
+                    <th class="py-2 px-1.5 sm:px-3 font-semibold text-right">Price</th>
+                  </tr>
+                </thead>
+                <tbody id="bazarChecklistBody" class="divide-y divide-slate-100"></tbody>
+                <tfoot class="bg-slate-50 border-t border-slate-200 font-semibold">
+                  <tr>
+                    <td colspan="3" class="py-3 px-3 text-right text-slate-700">Total Bazar Price:</td>
+                    <td id="bazarChecklistTotal" class="py-3 px-3 text-right text-emerald-700 text-base">৳0</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div class="flex justify-end gap-2">
+              <button id="cancelBazarEditBtn" type="button" class="hidden px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                Cancel Edit
+              </button>
+              <button id="saveBazarEntryBtn" type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer shadow-xs">
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span id="saveBazarEntryBtnText">Save My Bazar Entry</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Admin Only: Member-wise Bazar Summary -->
+        <div id="adminBazarByMemberCard" class="hidden bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Member-wise Total Bazar (Admin View)</h3>
+              <p class="text-xs text-slate-500">See how much bazar each member has done</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                  <th class="py-2.5 px-4 font-semibold">Member</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Entries</th>
+                  <th class="py-2.5 px-4 font-semibold text-right">Total Bazar</th>
+                </tr>
+              </thead>
+              <tbody id="adminBazarByMemberBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Itemized Bazar Submissions Log -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-slate-900">Detailed Bazar Submissions</h3>
+            <div class="flex items-center gap-2">
+              <label for="bazarFilterMember" class="text-xs font-medium text-slate-600">Bazar By:</label>
+              <select id="bazarFilterMember" class="px-2.5 py-1 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              <span id="bazarDetailsCount" class="text-xs text-slate-500">0 submissions</span>
+            </div>
+          </div>
+          <div id="bazarDetailsList" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <!-- Bazar Edit / Delete History Log -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-900">Bazar Edit / Delete History</h3>
+            <span id="bazarActivityCount" class="text-xs text-slate-500">0 events</span>
+          </div>
+          <div id="bazarActivityList" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: OTHERS & HOME RENT -->
+      <section id="tab-others" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900">Shared Monthly Bills</h2>
+              <span class="text-xs text-slate-500">Split equally per person</span>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label for="otherBua" class="block text-xs font-medium text-slate-600 mb-1">Bua (Cook / Maid Bill) — ৳</label>
+                <input id="otherBua" type="number" min="0" step="1" placeholder="Enter amount" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="otherWifi" class="block text-xs font-medium text-slate-600 mb-1">Wifi Bill — ৳</label>
+                <input id="otherWifi" type="number" min="0" step="1" placeholder="Enter amount" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="otherService" class="block text-xs font-medium text-slate-600 mb-1">Utility / Service Charge — ৳</label>
+                <input id="otherService" type="number" min="0" step="1" placeholder="Enter amount" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-sm">
+              <span class="text-slate-600 font-medium">Shared Others Total:</span>
+              <span id="othersTabTotal" class="text-base font-bold text-indigo-700">৳0</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-5 space-y-4">
+            <h2 class="text-sm sm:text-base font-semibold text-slate-900">Others Cost (with Remark)</h2>
+            <form id="addOtherItemForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+              <div>
+                <label for="otherItemAmount" class="block text-xs font-medium text-slate-600 mb-1">Amount (৳)</label>
+                <input id="otherItemAmount" type="number" min="0" step="1" placeholder="e.g. 300" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+              </div>
+              <div>
+                <label for="otherItemRemark" class="block text-xs font-medium text-slate-600 mb-1">Remark</label>
+                <input id="otherItemRemark" type="text" placeholder="Gas, Dustbin, Soap..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+              </div>
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add Item</span>
+              </button>
+            </form>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                    <th class="py-2 px-3 font-semibold">Remark</th>
+                    <th class="py-2 px-3 font-semibold text-right">Amount</th>
+                    <th class="py-2 px-3 font-semibold text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="otherItemsBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900">Home Rent &amp; Others Paid (Per Person)</h2>
+              <p class="text-xs text-slate-500">Set each person's individual Home Rent and how much they paid for Others/Rent</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="bulkRentInput" type="number" min="0" step="50" placeholder="Same rent (৳)" class="w-36 px-2.5 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="applyBulkRentBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 transition cursor-pointer">
+                Apply to All
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px] sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-[10px] sm:text-xs uppercase tracking-tight sm:tracking-wider border-b border-slate-200">
+                  <th class="py-2 px-1.5 sm:px-4 font-semibold">Name</th>
+                  <th class="py-2 px-1 sm:px-3 font-semibold text-right">Others</th>
+                  <th class="py-2 px-1 sm:px-3 font-semibold text-right">Rent</th>
+                  <th class="py-2 px-1 sm:px-3 font-semibold text-right">Paid</th>
+                  <th class="py-2 px-1.5 sm:px-4 font-semibold text-right">Due</th>
+                </tr>
+              </thead>
+              <tbody id="rentPerPersonBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MEMBERS -->
+      <section id="tab-members" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <h2 class="text-sm sm:text-base font-semibold text-slate-900 mb-3">Add People by Name</h2>
+          <form id="addMemberForm" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="memberNameInput" type="text" placeholder="Enter member name..." class="flex-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+            <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Add Member</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-900">Mess Members</h3>
+            <span id="membersTabCount" class="text-xs text-slate-500">0 members</span>
+          </div>
+          <ul id="membersList" class="divide-y divide-slate-100"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Passwords Modal (Admin Only) -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full max-h-[85vh] overflow-y-auto shadow-xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="key-round" class="w-5 h-5 text-emerald-600"></i>
+          <h3 class="text-base font-bold text-slate-900">Manage Passwords</h3>
+        </div>
+        <button id="closePinModalBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="changePinForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="adminPassBayzid" class="block text-xs font-medium text-slate-700 mb-1">Admin (Bayzid)</label>
+            <input id="adminPassBayzid" type="text" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+          </div>
+          <div>
+            <label for="adminPassZitu" class="block text-xs font-medium text-slate-700 mb-1">Admin (Zitu)</label>
+            <input id="adminPassZitu" type="text" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <div class="text-xs font-semibold text-slate-700 mb-2">Member Passwords</div>
+          <div id="memberPasswordsContainer" class="space-y-2"></div>
+        </div>
+        <button type="submit" class="w-full py-2 px-4 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer">Save All Passwords</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full shadow-xl p-5 space-y-4">
+      <div class="flex items-center gap-2 text-rose-600">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        <h3 class="text-base font-bold text-slate-900">Reset Mess Data?</h3>
+      </div>
+      <p class="text-sm text-slate-600">Previous data will be saved in Trash for 7 days.</p>
+      <div class="flex flex-col gap-2">
+        <button id="confirmDemoDataBtn" type="button" class="w-full py-2 px-4 rounded-lg text-sm font-medium bg-slate-100 text-slate-800 hover:bg-slate-200 transition cursor-pointer">Reset Selected Month to 0</button>
+        <button id="cancelResetBtn" type="button" class="w-full py-2 px-4 rounded-lg text-sm font-medium text-slate-500 hover:bg-slate-50 transition cursor-pointer">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trash Modal (7-Day Retention) -->
+  <div id="trashModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="trash-2" class="w-5 h-5 text-slate-700"></i>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Trash (7-Day History)</h3>
+            <p class="text-xs text-slate-500">Reset snapshots stay here for 7 days before auto-deleting</p>
+          </div>
+        </div>
+        <button id="closeTrashModalBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="trashListContainer" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg transition-opacity"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'mess_manager_state_v5';
+      const SYNC_CONFIG_KEY = 'mess_manager_sync_v2';
+      const SESSION_KEY = 'mess_manager_session_v2';
+      const DEFAULT_FIREBASE_URL = 'https://mess-ee4d9-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+      const WINDOW_NAME_PREFIX = 'MESS_MANAGER_V5:';
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      const BAZAR_ITEMS = [
+        { key: 'peyaj', label: 'পেঁয়াজ', defaultUnit: 'kg' },
+        { key: 'rosun', label: 'রসুন', defaultUnit: 'kg' },
+        { key: 'ada', label: 'আদা', defaultUnit: 'grm' },
+        { key: 'holud', label: 'হলুদ', defaultUnit: 'grm' },
+        { key: 'morich', label: 'মরিচ', defaultUnit: 'grm' },
+        { key: 'jira', label: 'জিরা', defaultUnit: 'grm' },
+        { key: 'dal', label: 'ডাল', defaultUnit: 'kg' },
+        { key: 'dim', label: 'ডিম', defaultUnit: 'pcs' },
+        { key: 'chal', label: 'চাল', defaultUnit: 'kg' },
+        { key: 'gorommosla', label: 'গরম মসলা', defaultUnit: 'grm' },
+        { key: 'salt', label: 'লবণ', defaultUnit: 'kg' },
+        { key: 'handwash', label: 'হ্যান্ডওয়াশ', defaultUnit: 'pcs' },
+        { key: 'vimbar', label: 'ভিমবার', defaultUnit: 'pcs' },
+        { key: 'oil', label: 'তেল', defaultUnit: 'litter' },
+        { key: 'chicken', label: 'মুরগি', defaultUnit: 'kg' },
+        { key: 'fish', label: 'মাছ', defaultUnit: 'kg' },
+        { key: 'vegitable', label: 'সবজি', defaultUnit: 'kg' },
+        { key: 'others', label: 'OTHERS BAZAR', defaultUnit: 'kg', hasRemark: true }
+      ];
+
+      function formatMonthKey(key) {
+        const parts = String(key || '').split('-');
+        if (parts.length !== 2) return key;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+        return d.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+      }
+
+      function getLastThreeMonths() {
+        const map = new Map();
+        const now = new Date();
+        for (let i = 1; i >= -2; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+          const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+          map.set(key, { key, label: formatMonthKey(key) });
+        }
+        if (state && state.monthsData) {
+          Object.keys(state.monthsData).forEach(k => {
+            if (/^\d{4}-\d{2}$/.test(k) && !map.has(k)) {
+              map.set(k, { key: k, label: formatMonthKey(k) });
+            }
+          });
+        }
+        if (state && state.monthKey && /^\d{4}-\d{2}$/.test(state.monthKey) && !map.has(state.monthKey)) {
+          map.set(state.monthKey, { key: state.monthKey, label: formatMonthKey(state.monthKey) });
+        }
+        if (viewingMonthKey && /^\d{4}-\d{2}$/.test(viewingMonthKey) && !map.has(viewingMonthKey)) {
+          map.set(viewingMonthKey, { key: viewingMonthKey, label: formatMonthKey(viewingMonthKey) });
+        }
+        return Array.from(map.values()).sort((a, b) => b.key.localeCompare(a.key));
+      }
+
+      function getDefaultMonthBucket() {
+        return {
+          meals: [],
+          bazars: [],
+          bazarDetails: [],
+          bazarActivity: [],
+          others: { bua: 0, wifi: 0, service: 0, items: [] },
+          memberRents: {},
+          memberOthersPaid: {}
+        };
+      }
+
+      function getDefaultState() {
+        return {
+          monthKey: new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0'),
+          month: new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' }),
+          monthsData: {},
+          members: [
+            { id: 'm1', name: 'Tipu', password: 'Tipu1234', rent: 0, othersPaid: 0 },
+            { id: 'm2', name: 'Istiaq', password: 'Istiaq1234', rent: 0, othersPaid: 0 },
+            { id: 'm3', name: 'Zitu', password: 'Zitu1234', rent: 0, othersPaid: 0 },
+            { id: 'm4', name: 'Shovo', password: 'Shovo1234', rent: 0, othersPaid: 0 },
+            { id: 'm5', name: 'Bayzid', password: 'Bayzid1234', rent: 0, othersPaid: 0 },
+            { id: 'm6', name: 'Hiron', password: 'Hiron1234', rent: 0, othersPaid: 0 },
+            { id: 'm7', name: 'Salahuddin', password: 'Salahuddin1234', rent: 0, othersPaid: 0 }
+          ],
+          adminAuth: {
+            bayzid: 'bayzid0099',
+            zitu: 'zitu0099'
+          },
+          meals: [],
+          bazars: [],
+          bazarDetails: [],
+          bazarActivity: [],
+          others: {
+            bua: 0,
+            wifi: 0,
+            service: 0,
+            items: []
+          },
+          trash: [],
+          updatedAt: 0
+        };
+      }
+
+      let state = getDefaultState();
+      let currentSession = null;
+      let editingBazarDetailId = null;
+      let viewingMonthKey = null; // { role: 'admin' | 'member', memberId: string, name: string }
+      let syncConfig = { firebaseUrl: DEFAULT_FIREBASE_URL, roomCode: 'mess-main' };
+      let hasSavedLocal = false;
+      let syncTimer = null;
+      let pushDebounceTimer = null;
+      let toastTimer = null;
+
+      function uid(prefix) {
+        return prefix + '_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function normalizeState(s) {
+        if (!s || !Array.isArray(s.members)) return getDefaultState();
+        s.members = s.members.map(m => ({
+          id: m.id || uid('m'),
+          name: m.name || 'Member',
+          password: m.password || ((m.name || 'Member') + '1234'),
+          rent: Number(m.rent) || 0,
+          othersPaid: Number(m.othersPaid) || 0
+        }));
+        if (!s.adminAuth || !s.adminAuth.bayzid || !s.adminAuth.zitu) {
+          s.adminAuth = { bayzid: 'bayzid0099', zitu: 'zitu0099' };
+        }
+        if (!Array.isArray(s.meals)) s.meals = [];
+        if (!Array.isArray(s.bazars)) s.bazars = [];
+        if (!Array.isArray(s.bazarDetails)) s.bazarDetails = [];
+        if (!Array.isArray(s.bazarActivity)) s.bazarActivity = [];
+        if (!s.monthKey || !/^\d{4}-\d{2}$/.test(s.monthKey)) {
+          const now = new Date();
+          s.monthKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+          s.month = formatMonthKey(s.monthKey);
+        }
+        if (!s.monthsData || typeof s.monthsData !== 'object') s.monthsData = {};
+        const sortedKeys = Object.keys(s.monthsData).filter(k => /^\d{4}-\d{2}$/.test(k)).sort((a, b) => b.localeCompare(a));
+        const keepKeys = new Set(sortedKeys.slice(0, 12));
+        keepKeys.add(s.monthKey);
+        if (viewingMonthKey && /^\d{4}-\d{2}$/.test(viewingMonthKey)) keepKeys.add(viewingMonthKey);
+        Object.keys(s.monthsData).forEach(k => {
+          if (!keepKeys.has(k)) delete s.monthsData[k];
+        });
+        if (!s.others) s.others = { bua: 0, wifi: 0, service: 0, items: [] };
+        if (!Array.isArray(s.others.items)) s.others.items = [];
+        const now = Date.now();
+        s.trash = Array.isArray(s.trash)
+          ? s.trash.filter(t => t && t.expiresAt && t.expiresAt > now)
+          : [];
+        return s;
+      }
+
+      function saveWindowName() {
+        try {
+          window.name = WINDOW_NAME_PREFIX + JSON.stringify({ state, syncConfig, currentSession });
+        } catch (e) {}
+      }
+
+      function loadLocal() {
+        let loadedState = false;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            state = normalizeState(JSON.parse(raw));
+            loadedState = true;
+          }
+          const rawSync = localStorage.getItem(SYNC_CONFIG_KEY);
+          if (rawSync) {
+            const parsedSync = JSON.parse(rawSync);
+            if (parsedSync && parsedSync.firebaseUrl) syncConfig = parsedSync;
+          }
+        } catch (e) {}
+
+        if (!loadedState) {
+          try {
+            if (window.name && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+              const payload = JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length));
+              if (payload && payload.state) {
+                state = normalizeState(payload.state);
+                loadedState = true;
+              }
+              if (payload && payload.syncConfig && payload.syncConfig.firebaseUrl) {
+                syncConfig = payload.syncConfig;
+              }
+            }
+          } catch (e) {}
+        }
+        hasSavedLocal = loadedState;
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        saveWindowName();
+      }
+
+      function setSyncBadge(status, text) {
+        const badge = document.getElementById('syncStatusBadge');
+        const dot = document.getElementById('syncStatusDot');
+        const label = document.getElementById('syncStatusText');
+        const syncNowBtn = document.getElementById('syncNowBtn');
+
+        label.textContent = text;
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ';
+        dot.className = 'w-2 h-2 rounded-full ';
+
+        if (status === 'synced') {
+          badge.className += 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+          dot.className += 'bg-emerald-500';
+          syncNowBtn.classList.remove('hidden');
+        } else if (status === 'syncing') {
+          badge.className += 'bg-amber-50 text-amber-700 border border-amber-200';
+          dot.className += 'bg-amber-500 animate-pulse';
+          syncNowBtn.classList.remove('hidden');
+        } else if (status === 'error') {
+          badge.className += 'bg-rose-50 text-rose-700 border border-rose-200';
+          dot.className += 'bg-rose-500';
+          syncNowBtn.classList.remove('hidden');
+        } else {
+          badge.className += 'bg-slate-100 text-slate-700';
+          dot.className += 'bg-slate-400';
+          syncNowBtn.classList.add('hidden');
+        }
+      }
+
+      function getFirebaseEndpoint() {
+        const base = (syncConfig.firebaseUrl || '').trim().replace(/\/+$/, '');
+        const room = (syncConfig.roomCode || 'mess-main').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        if (!base || !base.startsWith('https://')) return null;
+        return `${base}/mess_rooms/${room}.json`;
+      }
+
+      async function pushToCloud() {
+        const endpoint = getFirebaseEndpoint();
+        if (!endpoint) return;
+        setSyncBadge('syncing', 'Syncing...');
+        try {
+          const res = await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          setSyncBadge('synced', 'Online Synced');
+        } catch (err) {
+          const msg = err && err.message && err.message.includes('401') ? 'Rules Blocked (401)' : 'Sync Error';
+          setSyncBadge('error', msg);
+        }
+      }
+
+      async function pullFromCloud(showMessage = false) {
+        const endpoint = getFirebaseEndpoint();
+        if (!endpoint) return;
+        setSyncBadge('syncing', 'Syncing...');
+        try {
+          const res = await fetch(endpoint);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const remote = await res.json();
+          if (remote && Array.isArray(remote.members)) {
+            if (!hasSavedLocal || !state.updatedAt || (remote.updatedAt && remote.updatedAt >= state.updatedAt)) {
+              state = normalizeState(remote);
+              hasSavedLocal = true;
+              saveLocal();
+              renderAll();
+            }
+          } else {
+            await pushToCloud();
+          }
+          setSyncBadge('synced', 'Online Synced');
+          if (showMessage) showToast('Synced with cloud');
+        } catch (err) {
+          const is401 = err && err.message && err.message.includes('401');
+          setSyncBadge('error', is401 ? 'Rules Blocked (401)' : 'Sync Error');
+          if (showMessage) {
+            showToast(is401 ? 'Firebase Rules blocked (401)' : 'Could not reach Firebase');
+          }
+        }
+      }
+
+      function startAutoSync() {
+        clearInterval(syncTimer);
+        const endpoint = getFirebaseEndpoint();
+        if (endpoint) {
+          pullFromCloud(false);
+          syncTimer = setInterval(() => pullFromCloud(false), 8000);
+        } else {
+          setSyncBadge('local', 'Local Mode');
+        }
+      }
+
+      function scheduleCloudPush() {
+        clearTimeout(pushDebounceTimer);
+        pushDebounceTimer = setTimeout(() => {
+          if (getFirebaseEndpoint()) pushToCloud();
+        }, 350);
+      }
+
+      function saveActiveMonthToBucket() {
+        if (!state.monthsData || typeof state.monthsData !== 'object') state.monthsData = {};
+        const rents = {};
+        const paids = {};
+        (state.members || []).forEach(m => {
+          rents[m.id] = Number(m.rent) || 0;
+          paids[m.id] = Number(m.othersPaid) || 0;
+        });
+        state.monthsData[state.monthKey] = {
+          meals: state.meals || [],
+          bazars: state.bazars || [],
+          bazarDetails: state.bazarDetails || [],
+          bazarActivity: state.bazarActivity || [],
+          others: state.others || { bua: 0, wifi: 0, service: 0, items: [] },
+          memberRents: rents,
+          memberOthersPaid: paids
+        };
+      }
+
+      function switchToMonth(targetKey) {
+        if (!currentSession || currentSession.role !== 'admin') return;
+        saveActiveMonthToBucket();
+        if (!/^\d{4}-\d{2}$/.test(targetKey)) return;
+        const label = formatMonthKey(targetKey);
+        state.monthKey = targetKey;
+        state.month = label;
+        viewingMonthKey = targetKey;
+        const bucket = (state.monthsData && state.monthsData[targetKey]) ? state.monthsData[targetKey] : getDefaultMonthBucket();
+        state.meals = bucket.meals || [];
+        state.bazars = bucket.bazars || [];
+        state.bazarDetails = bucket.bazarDetails || [];
+        state.bazarActivity = bucket.bazarActivity || [];
+        state.others = bucket.others || { bua: 0, wifi: 0, service: 0, items: [] };
+        const rents = bucket.memberRents || {};
+        const paids = bucket.memberOthersPaid || {};
+        state.members.forEach(m => {
+          m.rent = Number(rents[m.id]) || 0;
+          m.othersPaid = Number(paids[m.id]) || 0;
+        });
+        syncDateInputsToMonth(targetKey);
+        commitState();
+        showToast(`Switched to ${label}`);
+      }
+
+      function commitState() {
+        saveActiveMonthToBucket();
+        state.updatedAt = Date.now();
+        hasSavedLocal = true;
+        saveLocal();
+        renderAll();
+        if (getFirebaseEndpoint()) pushToCloud();
+      }
+
+      function fmtMoney(val, currency = '৳') {
+        const num = Number(val) || 0;
+        return currency + num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      }
+
+      function formatDueBadge(val) {
+        const rounded = Math.round(val);
+        if (rounded > 0) {
+          return `<span class="inline-block px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-semibold text-emerald-700 bg-emerald-50 leading-tight">+৳${rounded.toLocaleString('en-US')}<span class="block sm:inline text-[9px] sm:text-xs"> (Taken)</span></span>`;
+        } else if (rounded < 0) {
+          return `<span class="inline-block px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-semibold text-rose-700 bg-rose-50 leading-tight">-৳${Math.abs(rounded).toLocaleString('en-US')}<span class="block sm:inline text-[9px] sm:text-xs"> (Given)</span></span>`;
+        }
+        return `<span class="inline-block px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-semibold text-slate-600 bg-slate-100 leading-tight">৳0<span class="block sm:inline text-[9px] sm:text-xs"> (Settled)</span></span>`;
+      }
+
+      function formatDueText(val) {
+        const rounded = Math.round(val);
+        if (rounded > 0) return `+Tk ${rounded.toLocaleString('en-US')} (Taken)`;
+        if (rounded < 0) return `-Tk ${Math.abs(rounded).toLocaleString('en-US')} (Given)`;
+        return 'Tk 0 (Settled)';
+      }
+
+      function syncDateInputsToMonth(monthKey) {
+        if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return;
+        const currentRealMonth = todayStr.slice(0, 7);
+        const defaultDate = (monthKey === currentRealMonth) ? todayStr : `${monthKey}-01`;
+        const mealDateEl = document.getElementById('mealDate');
+        const bazarDateEl = document.getElementById('bazarEntryDate');
+        if (mealDateEl && document.activeElement !== mealDateEl && (!mealDateEl.value || mealDateEl.value.slice(0, 7) !== monthKey)) {
+          mealDateEl.value = defaultDate;
+        }
+        if (bazarDateEl && document.activeElement !== bazarDateEl && (!bazarDateEl.value || bazarDateEl.value.slice(0, 7) !== monthKey)) {
+          bazarDateEl.value = defaultDate;
+        }
+      }
+
+      function getViewingData() {
+        const activeKey = viewingMonthKey || state.monthKey;
+        if (activeKey === state.monthKey) {
+          return {
+            key: state.monthKey,
+            label: state.month,
+            isRunning: true,
+            meals: state.meals || [],
+            bazars: state.bazars || [],
+            bazarDetails: state.bazarDetails || [],
+            bazarActivity: state.bazarActivity || [],
+            others: state.others || { bua: 0, wifi: 0, service: 0, items: [] },
+            getRent: (m) => Number(m.rent) || 0,
+            getPaid: (m) => Number(m.othersPaid) || 0
+          };
+        }
+        const bucket = (state.monthsData && state.monthsData[activeKey]) ? state.monthsData[activeKey] : getDefaultMonthBucket();
+        const rents = bucket.memberRents || {};
+        const paids = bucket.memberOthersPaid || {};
+        return {
+          key: activeKey,
+          label: formatMonthKey(activeKey),
+          isRunning: false,
+          meals: bucket.meals || [],
+          bazars: bucket.bazars || [],
+          bazarDetails: bucket.bazarDetails || [],
+          bazarActivity: bucket.bazarActivity || [],
+          others: bucket.others || { bua: 0, wifi: 0, service: 0, items: [] },
+          getRent: (m) => Number(rents[m.id]) || 0,
+          getPaid: (m) => Number(paids[m.id]) || 0
+        };
+      }
+
+      function getEditableTarget(monthKeyOverride) {
+        const activeKey = (monthKeyOverride && /^\d{4}-\d{2}$/.test(monthKeyOverride))
+          ? monthKeyOverride
+          : (viewingMonthKey || state.monthKey);
+        if (activeKey === state.monthKey) return state;
+        if (!state.monthsData || typeof state.monthsData !== 'object') state.monthsData = {};
+        if (!state.monthsData[activeKey]) state.monthsData[activeKey] = getDefaultMonthBucket();
+        return state.monthsData[activeKey];
+      }
+
+      function computeMetrics() {
+        const vData = getViewingData();
+        const memberMap = {};
+        state.members.forEach(m => {
+          memberMap[m.id] = {
+            id: m.id,
+            name: m.name,
+            totalMeal: 0,
+            totalBazar: 0,
+            mealCost: 0,
+            mealDue: 0,
+            othersShare: 0,
+            rent: vData.getRent(m),
+            othersPaid: vData.getPaid(m),
+            othersDue: 0,
+            totalDue: 0
+          };
+        });
+
+        let wholeTotalMeal = 0;
+        vData.meals.forEach(entry => {
+          const cnt = Number(entry.count) || 0;
+          wholeTotalMeal += cnt;
+          if (memberMap[entry.memberId]) memberMap[entry.memberId].totalMeal += cnt;
+        });
+
+        let wholeTotalBazar = 0;
+        vData.bazars.forEach(entry => {
+          const amt = Number(entry.amount) || 0;
+          wholeTotalBazar += amt;
+          if (memberMap[entry.memberId]) memberMap[entry.memberId].totalBazar += amt;
+        });
+
+        const bua = Number(vData.others.bua) || 0;
+        const wifi = Number(vData.others.wifi) || 0;
+        const service = Number(vData.others.service) || 0;
+        const extraOthers = (vData.others.items || []).reduce((sum, it) => sum + (Number(it.amount) || 0), 0);
+        const totalSharedOthers = bua + wifi + service + extraOthers;
+
+        const memberCount = state.members.length;
+        const perMealCost = wholeTotalMeal > 0 ? wholeTotalBazar / wholeTotalMeal : 0;
+        const othersPerPerson = memberCount > 0 ? totalSharedOthers / memberCount : 0;
+
+        let totalRent = 0;
+        let totalOthersPaid = 0;
+
+        Object.values(memberMap).forEach(m => {
+          m.mealCost = Math.round(m.totalMeal * perMealCost);
+          m.mealDue = Math.round(m.totalBazar) - m.mealCost;
+          m.othersShare = Math.round(othersPerPerson);
+          m.othersDue = Math.round(m.othersPaid) - (m.othersShare + Math.round(m.rent));
+          m.totalDue = m.mealDue + m.othersDue;
+          totalRent += Math.round(m.rent);
+          totalOthersPaid += Math.round(m.othersPaid);
+        });
+
+        return {
+          rows: Object.values(memberMap),
+          wholeTotalMeal,
+          wholeTotalBazar,
+          perMealCost,
+          totalSharedOthers,
+          othersPerPerson,
+          totalRent,
+          totalOthersPaid,
+          totalOthersAndRent: totalSharedOthers + totalRent,
+          grandTotal: wholeTotalBazar + totalSharedOthers + totalRent,
+          memberCount
+        };
+      }
+
+      function getMemberName(id) {
+        const m = state.members.find(x => x.id === id);
+        return m ? m.name : 'Unknown';
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function pruneTrash() {
+        const now = Date.now();
+        state.trash = (state.trash || []).filter(t => t && t.expiresAt && t.expiresAt > now);
+      }
+
+      function renderTrashList() {
+        pruneTrash();
+        const container = document.getElementById('trashListContainer');
+        const list = state.trash || [];
+        if (list.length === 0) {
+          container.innerHTML = '<div class="py-8 text-center text-sm text-slate-400">Trash is empty.</div>';
+          return;
+        }
+        container.innerHTML = [...list].reverse().map(item => {
+          const daysLeft = Math.max(1, Math.ceil((item.expiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold text-slate-900">${escapeHtml(item.label)}</div>
+                <div class="text-xs text-slate-500 mt-0.5">Reset on: ${escapeHtml(item.deletedDate)} &bull; Auto-deletes in ${daysLeft}d</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-restore-trash="${escapeHtml(item.id)}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Restore</button>
+                <button type="button" data-delete-trash="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 border border-rose-200 cursor-pointer">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      let extraOthersCounter = 0;
+
+      function createExtraOthersRow(prefill = null) {
+        extraOthersCounter += 1;
+        const rowKey = 'others_extra_' + extraOthersCounter;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/60 extra-others-row';
+        tr.setAttribute('data-extra-key', rowKey);
+        tr.innerHTML = `
+          <td class="py-2 px-1.5 sm:px-3 font-medium text-slate-800">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-500">Others Item</span>
+              <button type="button" data-remove-extra-row="${rowKey}" class="text-xs text-rose-500 hover:text-rose-700 font-medium cursor-pointer">&times; Remove</button>
+            </div>
+            <input type="text" data-bazar-remark="${rowKey}" value="${prefill && prefill.remark ? escapeHtml(prefill.remark) : ''}" placeholder="New bazar item name..." class="mt-1 w-full px-2 py-1 text-xs bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </td>
+          <td class="py-2 px-1 sm:px-3">
+            <input type="number" step="0.01" min="0" data-bazar-qty="${rowKey}" value="${prefill && prefill.qty ? prefill.qty : ''}" placeholder="0" class="w-11 sm:w-20 px-1 sm:px-1 sm:px-2 py-1 text-[11px] sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </td>
+          <td class="py-2 px-1 sm:px-3">
+            <select data-bazar-unit="${rowKey}" class="px-1 sm:px-2 py-1 text-[11px] sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="kg" ${!prefill || prefill.unit === 'kg' ? 'selected' : ''}>kg</option>
+              <option value="grm" ${prefill && prefill.unit === 'grm' ? 'selected' : ''}>grm</option>
+              <option value="litter" ${prefill && prefill.unit === 'litter' ? 'selected' : ''}>litter</option>
+              <option value="pcs" ${prefill && prefill.unit === 'pcs' ? 'selected' : ''}>pcs</option>
+            </select>
+          </td>
+          <td class="py-2 px-1.5 sm:px-3 text-right">
+            <input type="number" step="1" min="0" data-bazar-price="${rowKey}" value="${prefill && prefill.price ? prefill.price : ''}" placeholder="0" class="w-14 sm:w-24 px-1 sm:px-2 py-1 text-right text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </td>
+        `;
+        return tr;
+      }
+
+      function renderBazarChecklist() {
+        const tbody = document.getElementById('bazarChecklistBody');
+        if (!tbody || tbody.children.length > 0) return;
+        tbody.innerHTML = BAZAR_ITEMS.map(item => {
+          const addBtn = item.hasRemark
+            ? `<button id="addExtraOthersRowBtn" type="button" title="Add another item" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 hover:bg-emerald-200 font-bold text-sm cursor-pointer">+</button>`
+            : '';
+          const remarkInput = item.hasRemark
+            ? `<input type="text" data-bazar-remark="${item.key}" placeholder="Item name / Remark..." class="mt-1 w-full px-2 py-1 text-xs bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500" />`
+            : '';
+          return `
+            <tr class="hover:bg-slate-50/60">
+              <td class="py-2 px-1.5 sm:px-3 font-medium text-slate-800">
+                <div class="flex items-center justify-between gap-2">
+                  <span>${escapeHtml(item.label)}</span>
+                  ${addBtn}
+                </div>
+                ${remarkInput}
+              </td>
+              <td class="py-2 px-1 sm:px-3">
+                <input type="number" step="0.01" min="0" data-bazar-qty="${item.key}" placeholder="0" class="w-11 sm:w-20 px-1 sm:px-1 sm:px-2 py-1 text-[11px] sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </td>
+              <td class="py-2 px-1 sm:px-3">
+                <select data-bazar-unit="${item.key}" class="px-1 sm:px-2 py-1 text-[11px] sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="kg" ${item.defaultUnit === 'kg' ? 'selected' : ''}>kg</option>
+                  <option value="grm" ${item.defaultUnit === 'grm' ? 'selected' : ''}>grm</option>
+                  <option value="litter" ${item.defaultUnit === 'litter' ? 'selected' : ''}>litter</option>
+                  <option value="pcs" ${item.defaultUnit === 'pcs' ? 'selected' : ''}>pcs</option>
+                </select>
+              </td>
+              <td class="py-2 px-1.5 sm:px-3 text-right">
+                <input type="number" step="1" min="0" data-bazar-price="${item.key}" placeholder="0" class="w-14 sm:w-24 px-1 sm:px-2 py-1 text-right text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('addExtraOthersRowBtn').addEventListener('click', () => {
+          tbody.appendChild(createExtraOthersRow());
+        });
+      }
+
+      function updateBazarChecklistTotal() {
+        let total = 0;
+        document.querySelectorAll('[data-bazar-price]').forEach(inp => {
+          total += parseFloat(inp.value) || 0;
+        });
+        const totalEl = document.getElementById('bazarChecklistTotal');
+        if (totalEl) totalEl.textContent = fmtMoney(total);
+      }
+
+      function syncSessionMemberId() {
+        if (currentSession && currentSession.name) {
+          const matched = state.members.find(x => x.name.toLowerCase() === currentSession.name.toLowerCase());
+          if (matched) currentSession.memberId = matched.id;
+        }
+      }
+
+      function renderAll() {
+        syncSessionMemberId();
+        pruneTrash();
+        const badge = document.getElementById('trashCountBadge');
+        if (badge) badge.textContent = (state.trash || []).length;
+        const vData = getViewingData();
+        const metrics = computeMetrics();
+
+        // KPIs
+        document.getElementById('kpiWholeMeal').textContent = Number(metrics.wholeTotalMeal.toFixed(2));
+        document.getElementById('kpiMemberCount').textContent = `${metrics.memberCount} member${metrics.memberCount === 1 ? '' : 's'}`;
+        document.getElementById('kpiWholeBazar').textContent = fmtMoney(metrics.wholeTotalBazar);
+        document.getElementById('kpiMealRate').textContent = fmtMoney(metrics.perMealCost.toFixed(2));
+        document.getElementById('kpiTotalOthers').textContent = fmtMoney(metrics.totalOthersAndRent);
+        document.getElementById('kpiOthersPerPerson').textContent = fmtMoney(metrics.othersPerPerson.toFixed(0));
+        document.getElementById('kpiGrandTotal').textContent = fmtMoney(metrics.grandTotal);
+        document.getElementById('othersTabTotal').textContent = fmtMoney(metrics.totalSharedOthers);
+        document.getElementById('summaryMealRateBadge').textContent = `Per Meal: ${fmtMoney(metrics.perMealCost.toFixed(2))}`;
+        const monthSel = document.getElementById('messMonthSelect');
+        if (monthSel) {
+          const last3 = getLastThreeMonths();
+          monthSel.innerHTML = last3.map(m => `<option value="${m.key}">${escapeHtml(m.label)}</option>`).join('');
+          monthSel.value = vData.key || state.monthKey || last3[0].key;
+        }
+        syncDateInputsToMonth(vData.key || state.monthKey);
+
+        // 1. Meal Summary
+        const mealSumBody = document.getElementById('mealSummaryBody');
+        const mealSumFoot = document.getElementById('mealSummaryFoot');
+        if (metrics.rows.length === 0) {
+          mealSumBody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">No members yet.</td></tr>';
+          mealSumFoot.innerHTML = '';
+        } else {
+          mealSumBody.innerHTML = metrics.rows.map(r => `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-1.5 sm:px-4 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right text-slate-700">${Number(r.totalMeal.toFixed(2))}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right text-slate-700">${fmtMoney(r.totalBazar.toFixed(0))}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right font-medium text-slate-900">${fmtMoney(r.mealCost.toFixed(0))}</td>
+              <td class="py-2.5 px-1.5 sm:px-4 text-right">${formatDueBadge(r.mealDue)}</td>
+            </tr>
+          `).join('');
+          mealSumFoot.innerHTML = `
+            <tr>
+              <td class="py-2.5 px-1.5 sm:px-4">Total</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right">${Number(metrics.wholeTotalMeal.toFixed(2))}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right">${fmtMoney(metrics.wholeTotalBazar.toFixed(0))}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right">${fmtMoney(metrics.wholeTotalBazar.toFixed(0))}</td>
+              <td class="py-3 px-4 text-right text-xs text-slate-500">Per Meal: ${fmtMoney(metrics.perMealCost.toFixed(2))}</td>
+            </tr>
+          `;
+        }
+
+        // 2. Others & Rent Summary
+        const othersSumBody = document.getElementById('othersSummaryBody');
+        const othersSumFoot = document.getElementById('othersSummaryFoot');
+        if (metrics.rows.length === 0) {
+          othersSumBody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">No members yet.</td></tr>';
+          othersSumFoot.innerHTML = '';
+        } else {
+          othersSumBody.innerHTML = metrics.rows.map(r => `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-1.5 sm:px-4 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right text-slate-700">${fmtMoney(r.othersShare.toFixed(0))}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right text-slate-700">${fmtMoney(r.rent.toFixed(0))}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right text-slate-700">${fmtMoney(r.othersPaid.toFixed(0))}</td>
+              <td class="py-2.5 px-1.5 sm:px-4 text-right">${formatDueBadge(r.othersDue)}</td>
+            </tr>
+          `).join('');
+          othersSumFoot.innerHTML = `
+            <tr>
+              <td class="py-2.5 px-1.5 sm:px-4">Total</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right">${fmtMoney(metrics.totalSharedOthers.toFixed(0))}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right">${fmtMoney(metrics.totalRent.toFixed(0))}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right">${fmtMoney(metrics.totalOthersPaid.toFixed(0))}</td>
+              <td class="py-2.5 px-1.5 sm:px-4 text-right">${formatDueBadge(metrics.totalOthersPaid - metrics.totalOthersAndRent)}</td>
+            </tr>
+          `;
+        }
+
+        // 3. Total Due
+        const totalDueBody = document.getElementById('totalDueBody');
+        const totalDueFoot = document.getElementById('totalDueFoot');
+        if (metrics.rows.length === 0) {
+          totalDueBody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">No members yet.</td></tr>';
+          totalDueFoot.innerHTML = '';
+        } else {
+          totalDueBody.innerHTML = metrics.rows.map(r => `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-1.5 sm:px-4 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right">${formatDueBadge(r.mealDue)}</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right">${formatDueBadge(r.othersDue)}</td>
+              <td class="py-2.5 px-1.5 sm:px-4 text-right">${formatDueBadge(r.totalDue)}</td>
+            </tr>
+          `).join('');
+          const netTotalDue = metrics.totalOthersPaid - metrics.totalOthersAndRent;
+          totalDueFoot.innerHTML = `
+            <tr>
+              <td class="py-2.5 px-1.5 sm:px-4">Net</td>
+              <td class="py-3 px-3 text-right text-xs text-slate-500">৳0</td>
+              <td class="py-2.5 px-1 sm:px-3 text-right">${formatDueBadge(netTotalDue)}</td>
+              <td class="py-2.5 px-1.5 sm:px-4 text-right">${formatDueBadge(netTotalDue)}</td>
+            </tr>
+          `;
+        }
+
+        // Member Selectors (preserve last selected member)
+        const mealMemberEl = document.getElementById('mealMember');
+        const prevSelected = mealMemberEl.value;
+        const memberOptions = state.members.length
+          ? state.members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('')
+          : '<option value="">Add a member first</option>';
+        mealMemberEl.innerHTML = memberOptions;
+        if (prevSelected && state.members.some(m => m.id === prevSelected)) {
+          mealMemberEl.value = prevSelected;
+        }
+
+        // Meal Log
+        const mealBody = document.getElementById('mealListBody');
+        document.getElementById('mealEntriesCount').textContent = `${vData.meals.length} entries`;
+        mealBody.innerHTML = vData.meals.length
+          ? [...vData.meals].reverse().map(entry => `
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2.5 px-4 text-slate-600">${escapeHtml(entry.date)}</td>
+                <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtml(getMemberName(entry.memberId))}</td>
+                <td class="py-2.5 px-4 text-right font-semibold text-emerald-700">${Number(entry.count)}</td>
+                <td class="py-2 px-1.5 sm:px-4 text-right">
+                  <button type="button" data-del-meal="${escapeHtml(entry.id)}" class="text-rose-500 hover:text-rose-700 text-xs font-medium cursor-pointer">Delete</button>
+                </td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="4" class="py-6 text-center text-slate-400">No meal entries yet.</td></tr>';
+
+        // Bazar Log
+        const bazarBody = document.getElementById('bazarListBody');
+        document.getElementById('bazarEntriesCount').textContent = `${vData.bazars.length} entries`;
+        bazarBody.innerHTML = vData.bazars.length
+          ? [...vData.bazars].reverse().map(entry => `
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2.5 px-4 text-slate-600">${escapeHtml(entry.date)}</td>
+                <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtml(getMemberName(entry.memberId))}</td>
+                <td class="py-2.5 px-4 text-slate-600">${escapeHtml(entry.note || '—')}</td>
+                <td class="py-2.5 px-4 text-right font-semibold text-slate-900">${fmtMoney(entry.amount)}</td>
+                <td class="py-2 px-1.5 sm:px-4 text-right">
+                  <button type="button" data-del-bazar="${escapeHtml(entry.id)}" class="text-rose-500 hover:text-rose-700 text-xs font-medium cursor-pointer">Delete</button>
+                </td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="5" class="py-6 text-center text-slate-400">No bazar entries yet.</td></tr>';
+
+        // Admin Member-wise Total Bazar
+        const adminBazarBody = document.getElementById('adminBazarByMemberBody');
+        if (adminBazarBody) {
+          adminBazarBody.innerHTML = metrics.rows.map(r => {
+            const count = vData.bazars.filter(b => b.memberId === r.id).length;
+            return `
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2 px-1.5 sm:px-4 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+                <td class="py-2 px-1 sm:px-3 text-right text-slate-600">${count}</td>
+                <td class="py-2.5 px-4 text-right font-semibold text-emerald-700">${fmtMoney(r.totalBazar)}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Bazar By Filter Dropdown
+        const filterSel = document.getElementById('bazarFilterMember');
+        const prevFilter = filterSel.value || 'all';
+        filterSel.innerHTML = '<option value="all">All Members</option>' + state.members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+        if (prevFilter === 'all' || state.members.some(m => m.id === prevFilter)) {
+          filterSel.value = prevFilter;
+        }
+
+        // Detailed Bazar Submissions (filtered by Bazar By)
+        const detailsList = document.getElementById('bazarDetailsList');
+        const allDetails = vData.bazarDetails || [];
+        const activeFilter = filterSel.value || 'all';
+        const details = activeFilter === 'all' ? allDetails : allDetails.filter(d => d.memberId === activeFilter);
+        document.getElementById('bazarDetailsCount').textContent = `${details.length} submission${details.length === 1 ? '' : 's'}`;
+        detailsList.innerHTML = details.length
+          ? [...details].reverse().map(d => {
+              const canManage = currentSession && (currentSession.role === 'admin' || currentSession.memberId === d.memberId);
+              const itemBadges = (d.items || []).map(it =>
+                `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs bg-slate-100 text-slate-700">${escapeHtml(it.name)}${it.remark ? ' (' + escapeHtml(it.remark) + ')' : ''}: ${it.qty ? it.qty + ' ' + escapeHtml(it.unit) + ' — ' : ''}${fmtMoney(it.price)}</span>`
+              ).join(' ');
+              return `
+                <div class="p-4 space-y-2 hover:bg-slate-50/70">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-sm font-semibold text-slate-900">${escapeHtml(getMemberName(d.memberId))} <span class="text-xs font-normal text-slate-500">&bull; ${escapeHtml(d.date)}</span></div>
+                    <div class="flex items-center gap-3">
+                      <span class="text-sm font-bold text-emerald-700">${fmtMoney(d.totalAmount)}</span>
+                      ${canManage ? `<button type="button" data-edit-bazar-detail="${escapeHtml(d.id)}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer">Edit</button>` : ''}
+                      ${canManage ? `<button type="button" data-del-bazar-detail="${escapeHtml(d.id)}" class="text-xs font-medium text-rose-600 hover:text-rose-800 cursor-pointer">Delete</button>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">${itemBadges}</div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="py-6 text-center text-sm text-slate-400">No itemized bazar submissions yet.</div>';
+
+        // Bazar Edit / Delete Activity Log
+        const actList = document.getElementById('bazarActivityList');
+        const acts = vData.bazarActivity || [];
+        document.getElementById('bazarActivityCount').textContent = `${acts.length} event${acts.length === 1 ? '' : 's'}`;
+        actList.innerHTML = acts.length
+          ? [...acts].reverse().map(a => {
+              const badgeCls = a.action === 'Deleted'
+                ? 'bg-rose-50 text-rose-700'
+                : 'bg-amber-50 text-amber-700';
+              return `
+                <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded font-semibold ${badgeCls}">${escapeHtml(a.action)}</span>
+                    <span class="text-slate-800 font-medium">${escapeHtml(a.detail)}</span>
+                  </div>
+                  <span class="text-slate-400">By ${escapeHtml(a.actor)} &bull; ${escapeHtml(a.time)}</span>
+                </div>
+              `;
+            }).join('')
+          : '<div class="py-5 text-center text-xs text-slate-400">No edits or deletions yet.</div>';
+
+        // Others Inputs & Items
+        if (document.activeElement !== document.getElementById('otherBua')) {
+          document.getElementById('otherBua').value = vData.others.bua ? vData.others.bua : '';
+        }
+        if (document.activeElement !== document.getElementById('otherWifi')) {
+          document.getElementById('otherWifi').value = vData.others.wifi ? vData.others.wifi : '';
+        }
+        if (document.activeElement !== document.getElementById('otherService')) {
+          document.getElementById('otherService').value = vData.others.service ? vData.others.service : '';
+        }
+
+        const otherItemsBody = document.getElementById('otherItemsBody');
+        const oItems = vData.others.items || [];
+        otherItemsBody.innerHTML = oItems.length
+          ? oItems.map(it => `
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2 px-3 text-slate-800">${escapeHtml(it.remark)}</td>
+                <td class="py-2 px-3 text-right font-semibold text-slate-900">${fmtMoney(it.amount)}</td>
+                <td class="py-2 px-1.5 sm:px-3 text-right">
+                  <button type="button" data-del-other="${escapeHtml(it.id)}" class="text-rose-500 hover:text-rose-700 text-xs font-medium cursor-pointer">Delete</button>
+                </td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="3" class="py-4 text-center text-slate-400 text-xs">No extra remarked items.</td></tr>';
+
+        // Home Rent Per Person Table
+        const rentBody = document.getElementById('rentPerPersonBody');
+        rentBody.innerHTML = metrics.rows.length
+          ? metrics.rows.map(r => `
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2 px-1.5 sm:px-4 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+                <td class="py-2 px-1 sm:px-3 text-right text-slate-600">${fmtMoney(r.othersShare.toFixed(0))}</td>
+                <td class="py-2 px-1 sm:px-3 text-right">
+                  <input type="number" min="0" step="50" data-rent-id="${escapeHtml(r.id)}" value="${r.rent ? r.rent : ''}" placeholder="0" class="w-14 sm:w-24 px-1 sm:px-2 py-1 text-right text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </td>
+                <td class="py-2 px-1 sm:px-3 text-right">
+                  <input type="number" min="0" step="50" data-paid-id="${escapeHtml(r.id)}" value="${r.othersPaid ? r.othersPaid : ''}" placeholder="0" class="w-14 sm:w-24 px-1 sm:px-2 py-1 text-right text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </td>
+                <td class="py-2 px-1.5 sm:px-4 text-right">${formatDueBadge(r.othersDue)}</td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="5" class="py-6 text-center text-slate-400">No members yet.</td></tr>';
+
+        // Members List
+        document.getElementById('membersTabCount').textContent = `${state.members.length} members`;
+        const membersList = document.getElementById('membersList');
+        membersList.innerHTML = state.members.length
+          ? state.members.map(m => `
+              <li class="py-3 px-4 flex items-center justify-between hover:bg-slate-50/70">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center">
+                    ${escapeHtml(m.name.slice(0, 2).toUpperCase())}
+                  </div>
+                  <span class="font-medium text-sm text-slate-900">${escapeHtml(m.name)}</span>
+                </div>
+                <button type="button" data-del-member="${escapeHtml(m.id)}" class="text-xs font-medium text-rose-600 hover:text-rose-800 cursor-pointer">Remove</button>
+              </li>
+            `).join('')
+          : '<li class="py-6 text-center text-slate-400 text-sm">No members added yet.</li>';
+
+        applyRolePermissions();
+      }
+
+      function applyRolePermissions() {
+        const isAdmin = currentSession && currentSession.role === 'admin';
+        const userBadge = document.getElementById('loggedInUserBadge');
+        if (userBadge && currentSession) {
+          userBadge.textContent = isAdmin ? `Admin: ${currentSession.name}` : `Member: ${currentSession.name}`;
+        }
+        const ownerLabel = document.getElementById('bazarEntryOwnerLabel');
+        if (ownerLabel && currentSession) {
+          ownerLabel.textContent = currentSession.name;
+        }
+        ['openPinModalBtn', 'openTrashBtn', 'openResetBtn', 'quickAddMemberForm', 'addMealForm', 'addOtherItemForm', 'addMemberForm', 'applyBulkRentBtn', 'adminBazarByMemberCard', 'addNewMonthWrap', 'tabBtnMeals'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', !isAdmin);
+        });
+        document.getElementById('messMonthSelect').disabled = false;
+        const bazarEntryForm = document.getElementById('bazarItemListForm');
+        if (bazarEntryForm) bazarEntryForm.classList.remove('hidden');
+        document.querySelectorAll('#otherBua, #otherWifi, #otherService, #bulkRentInput, [data-rent-id], [data-paid-id]').forEach(el => {
+          el.disabled = !isAdmin;
+        });
+        if (false) document.querySelectorAll('').forEach(el => {
+          el.disabled = !isAdmin;
+        });
+        document.querySelectorAll('[data-del-meal], [data-del-bazar], [data-del-other], [data-del-member]').forEach(el => {
+          el.classList.toggle('hidden', !isAdmin);
+        });
+      }
+
+      // Download Summary PDF
+      function downloadSummaryPdf() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('PDF library still loading, please try again');
+          return;
+        }
+        const vData = getViewingData();
+        const metrics = computeMetrics();
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+
+        doc.setFontSize(18);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`MessManager Summary — ${vData.label || state.month || 'Current Cycle'}`, 40, 44);
+
+        doc.setFontSize(10);
+        doc.setTextColor(71, 85, 105);
+        doc.text(
+          `Generated: ${todayStr}  |  Whole Meal: ${Number(metrics.wholeTotalMeal.toFixed(2))}  |  Whole Bazar: Tk ${Math.round(metrics.wholeTotalBazar)}  |  Per Meal Cost: Tk ${metrics.perMealCost.toFixed(2)}`,
+          40,
+          64
+        );
+        doc.text(
+          `Shared Others (Bua+Wifi+Utility+Extra): Tk ${Math.round(metrics.totalSharedOthers)}  |  Total Home Rent: Tk ${Math.round(metrics.totalRent)}  |  Total Mess Cost: Tk ${Math.round(metrics.grandTotal)}`,
+          40,
+          79
+        );
+
+        doc.setFontSize(12);
+        doc.setTextColor(5, 150, 105);
+        doc.text('1. Meal Summary', 40, 106);
+
+        doc.autoTable({
+          startY: 114,
+          head: [['Name', 'Total Meal', 'Total Bazar', 'Total Meal Cost', 'Due (Given / Taken)']],
+          body: metrics.rows.map(r => [
+            r.name,
+            Number(r.totalMeal.toFixed(2)),
+            `Tk ${Math.round(r.totalBazar)}`,
+            `Tk ${Math.round(r.mealCost)}`,
+            formatDueText(r.mealDue)
+          ]),
+          theme: 'grid',
+          headStyles: { fillColor: [5, 150, 105] },
+          styles: { fontSize: 9, cellPadding: 5 }
+        });
+
+        let y2 = doc.lastAutoTable.finalY + 22;
+        doc.setFontSize(12);
+        doc.setTextColor(79, 70, 229);
+        doc.text('2. Others & Home Rent Summary', 40, y2);
+
+        const othersParts = [];
+        if (Number(vData.others.bua) > 0) othersParts.push(`Bua: Tk ${Math.round(vData.others.bua)}`);
+        if (Number(vData.others.wifi) > 0) othersParts.push(`Wifi: Tk ${Math.round(vData.others.wifi)}`);
+        if (Number(vData.others.service) > 0) othersParts.push(`Utility/Service: Tk ${Math.round(vData.others.service)}`);
+        (vData.others.items || []).forEach(it => {
+          othersParts.push(`${it.remark}: Tk ${Math.round(it.amount)}`);
+        });
+        const othersBreakdownText = othersParts.length ? othersParts.join('  |  ') : 'No shared others bills';
+        doc.setFontSize(9);
+        doc.setTextColor(71, 85, 105);
+        const wrappedOthers = doc.splitTextToSize(othersBreakdownText, 515);
+        doc.text(wrappedOthers, 40, y2 + 14);
+        const table2StartY = y2 + 16 + (wrappedOthers.length * 11);
+
+        doc.autoTable({
+          startY: table2StartY,
+          head: [['Name', 'Utility/Bua/Wifi/Others', 'Home Rent', 'Paid', 'Due (Given / Taken)']],
+          body: metrics.rows.map(r => [
+            r.name,
+            `Tk ${Math.round(r.othersShare)}`,
+            `Tk ${Math.round(r.rent)}`,
+            `Tk ${Math.round(r.othersPaid)}`,
+            formatDueText(r.othersDue)
+          ]),
+          theme: 'grid',
+          headStyles: { fillColor: [79, 70, 229] },
+          styles: { fontSize: 9, cellPadding: 5 }
+        });
+
+        let y3 = doc.lastAutoTable.finalY + 22;
+        doc.setFontSize(12);
+        doc.setTextColor(15, 23, 42);
+        doc.text('3. Total Due (Final Settlement)', 40, y3);
+
+        doc.autoTable({
+          startY: y3 + 8,
+          head: [['Name', 'Meal Due', 'Others & Rent Due', 'Total Due (Given / Taken)']],
+          body: metrics.rows.map(r => [
+            r.name,
+            formatDueText(r.mealDue),
+            formatDueText(r.othersDue),
+            formatDueText(r.totalDue)
+          ]),
+          theme: 'grid',
+          headStyles: { fillColor: [30, 41, 59] },
+          styles: { fontSize: 9, cellPadding: 5 }
+        });
+
+        const safeMonth = (vData.label || state.month || 'mess').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        try {
+          doc.save(`mess-summary-${safeMonth}.pdf`);
+        } catch (e) {
+          window.open(doc.output('bloburl'), '_blank');
+        }
+        showToast('Summary PDF downloaded');
+      }
+
+      document.getElementById('downloadPdfBtn').addEventListener('click', downloadSummaryPdf);
+      document.getElementById('summaryPdfInlineBtn').addEventListener('click', downloadSummaryPdf);
+
+      // Tab Navigation
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
+          btn.setAttribute('aria-selected', 'true');
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('tab-' + target).classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('messMonthSelect').addEventListener('change', (e) => {
+        const selectedKey = e.target.value;
+        if (currentSession && currentSession.role === 'admin') {
+          switchToMonth(selectedKey);
+        } else {
+          viewingMonthKey = selectedKey;
+          syncDateInputsToMonth(selectedKey);
+          renderAll();
+          showToast(`Switched to ${formatMonthKey(selectedKey)}`);
+        }
+      });
+
+      document.getElementById('newMonthPicker').addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (val && /^\d{4}-\d{2}$/.test(val)) {
+          switchToMonth(val);
+        }
+      });
+
+      document.getElementById('addNewMonthBtn').addEventListener('click', () => {
+        const val = document.getElementById('newMonthPicker').value;
+        if (!val) { showToast('Pick a month first'); return; }
+        switchToMonth(val);
+      });
+
+      document.getElementById('bazarFilterMember').addEventListener('change', () => {
+        renderAll();
+      });
+
+      function addMemberByName(name) {
+        const trimmed = name.trim();
+        if (!trimmed) return;
+        state.members.push({ id: uid('m'), name: trimmed, password: trimmed + '1234', rent: 0, othersPaid: 0 });
+        commitState();
+        showToast(`Added ${trimmed}`);
+      }
+
+      document.getElementById('quickAddMemberForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('quickMemberName');
+        addMemberByName(input.value);
+        input.value = '';
+      });
+
+      document.getElementById('addMemberForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('memberNameInput');
+        addMemberByName(input.value);
+        input.value = '';
+      });
+
+      document.getElementById('addMealForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const memberId = document.getElementById('mealMember').value;
+        if (!memberId) { showToast('Please add a member first'); return; }
+        const date = document.getElementById('mealDate').value || todayStr;
+        const count = parseFloat(document.getElementById('mealCount').value) || 0;
+        const bazarAmount = parseFloat(document.getElementById('mealBazarAmount').value) || 0;
+        if (count <= 0 && bazarAmount <= 0) {
+          showToast('Enter meal count or bazar amount');
+          return;
+        }
+        const entryMonthKey = /^\d{4}-\d{2}/.test(date) ? date.slice(0, 7) : null;
+        if (entryMonthKey && entryMonthKey !== (viewingMonthKey || state.monthKey)) {
+          if (currentSession && currentSession.role === 'admin') {
+            switchToMonth(entryMonthKey);
+          } else {
+            viewingMonthKey = entryMonthKey;
+          }
+        }
+        const target = getEditableTarget(entryMonthKey);
+        if (!Array.isArray(target.meals)) target.meals = [];
+        if (!Array.isArray(target.bazars)) target.bazars = [];
+        if (count > 0) target.meals.push({ id: uid('ml'), date, memberId, count });
+        if (bazarAmount > 0) target.bazars.push({ id: uid('bz'), date, memberId, amount: bazarAmount, note: 'Meal + Bazar entry' });
+        document.getElementById('mealCount').value = '';
+        document.getElementById('mealBazarAmount').value = '';
+        commitState();
+        showToast(`Entry saved to ${formatMonthKey(entryMonthKey || viewingMonthKey || state.monthKey)}`);
+      });
+
+      // Bazar Entry Itemized Form (strictly for logged-in user)
+      document.getElementById('bazarChecklistBody').addEventListener('input', (e) => {
+        if (e.target.hasAttribute('data-bazar-price')) {
+          updateBazarChecklistTotal();
+        }
+      });
+
+      function formatItemsForLog(items) {
+        return (items || []).map(it => {
+          const name = it.remark ? `${it.name} (${it.remark})` : it.name;
+          const qty = it.qty ? ` ${it.qty} ${it.unit}` : '';
+          return `${name}${qty}: ৳${it.price}`;
+        }).join(', ');
+      }
+
+      function logBazarActivity(action, detail) {
+        const target = getEditableTarget();
+        if (!Array.isArray(target.bazarActivity)) target.bazarActivity = [];
+        const time = new Date().toLocaleString('en-GB', {
+          month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+        target.bazarActivity.push({
+          id: uid('ba'),
+          action,
+          detail,
+          actor: currentSession ? currentSession.name : 'User',
+          time
+        });
+      }
+
+      function resetBazarEntryForm() {
+        editingBazarDetailId = null;
+        document.querySelectorAll('.extra-others-row').forEach(el => el.remove());
+        document.querySelectorAll('[data-bazar-qty], [data-bazar-price], [data-bazar-remark]').forEach(el => { el.value = ''; });
+        document.getElementById('saveBazarEntryBtnText').textContent = 'Save My Bazar Entry';
+        document.getElementById('cancelBazarEditBtn').classList.add('hidden');
+        updateBazarChecklistTotal();
+      }
+
+      document.getElementById('cancelBazarEditBtn').addEventListener('click', resetBazarEntryForm);
+
+      document.getElementById('bazarItemListForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        syncSessionMemberId();
+        if (!currentSession || !currentSession.memberId) {
+          showToast('Please log in as a member or admin');
+          return;
+        }
+        const date = document.getElementById('bazarEntryDate').value || todayStr;
+        const items = [];
+        let totalAmount = 0;
+
+        BAZAR_ITEMS.forEach(item => {
+          const qtyEl = document.querySelector(`[data-bazar-qty="${item.key}"]`);
+          const unitEl = document.querySelector(`[data-bazar-unit="${item.key}"]`);
+          const priceEl = document.querySelector(`[data-bazar-price="${item.key}"]`);
+          const remarkEl = item.hasRemark ? document.querySelector(`[data-bazar-remark="${item.key}"]`) : null;
+
+          const qty = parseFloat(qtyEl ? qtyEl.value : '') || 0;
+          const price = parseFloat(priceEl ? priceEl.value : '') || 0;
+          const unit = unitEl ? unitEl.value : item.defaultUnit;
+          const remark = remarkEl ? remarkEl.value.trim() : '';
+
+          if (price > 0 || qty > 0) {
+            items.push({ key: item.key, name: item.label, qty, unit, price, remark });
+            totalAmount += price;
+          }
+        });
+
+        document.querySelectorAll('.extra-others-row').forEach(row => {
+          const rowKey = row.getAttribute('data-extra-key');
+          const qty = parseFloat(row.querySelector(`[data-bazar-qty="${rowKey}"]`)?.value || '') || 0;
+          const price = parseFloat(row.querySelector(`[data-bazar-price="${rowKey}"]`)?.value || '') || 0;
+          const unit = row.querySelector(`[data-bazar-unit="${rowKey}"]`)?.value || 'kg';
+          const remark = (row.querySelector(`[data-bazar-remark="${rowKey}"]`)?.value || '').trim();
+          if (price > 0 || qty > 0) {
+            items.push({ key: 'others_extra', name: remark || 'Others', qty, unit, price, remark });
+            totalAmount += price;
+          }
+        });
+
+        if (items.length === 0 || totalAmount <= 0) {
+          showToast('Enter at least one item price');
+          return;
+        }
+
+        const summaryNote = items.map(it => it.remark ? `${it.name} (${it.remark})` : it.name).slice(0, 4).join(', ') + (items.length > 4 ? '...' : '');
+
+        const entryMonthKey = (!editingBazarDetailId && /^\d{4}-\d{2}/.test(date)) ? date.slice(0, 7) : null;
+        if (entryMonthKey && entryMonthKey !== (viewingMonthKey || state.monthKey)) {
+          if (currentSession && currentSession.role === 'admin') {
+            switchToMonth(entryMonthKey);
+          } else {
+            viewingMonthKey = entryMonthKey;
+          }
+        }
+        const target = getEditableTarget(entryMonthKey);
+        if (!Array.isArray(target.bazarDetails)) target.bazarDetails = [];
+        if (!Array.isArray(target.bazars)) target.bazars = [];
+
+        if (editingBazarDetailId) {
+          const existing = target.bazarDetails.find(d => d.id === editingBazarDetailId);
+          if (existing) {
+            const oldAmt = existing.totalAmount;
+            existing.date = date;
+            existing.items = items;
+            existing.totalAmount = totalAmount;
+            const linkedBazar = target.bazars.find(b => b.detailId === editingBazarDetailId);
+            if (linkedBazar) {
+              linkedBazar.date = date;
+              linkedBazar.amount = totalAmount;
+              linkedBazar.note = summaryNote;
+            }
+            logBazarActivity('Edited', `${getMemberName(existing.memberId)} (${existing.date}): ৳${oldAmt} → ৳${totalAmount} [${formatItemsForLog(items)}]`);
+          }
+          resetBazarEntryForm();
+          commitState();
+          showToast('Bazar entry updated');
+          return;
+        }
+
+        const detailId = uid('bd');
+        target.bazarDetails.push({
+          id: detailId,
+          date,
+          memberId: currentSession.memberId,
+          items,
+          totalAmount
+        });
+        target.bazars.push({
+          id: uid('bz'),
+          detailId,
+          date,
+          memberId: currentSession.memberId,
+          amount: totalAmount,
+          note: summaryNote
+        });
+
+        resetBazarEntryForm();
+        commitState();
+        showToast(`Saved ৳${totalAmount} bazar for ${currentSession.name}`);
+      });
+
+      function syncBillsFromInputs(pushCloud) {
+        const target = getEditableTarget();
+        if (!target.others) target.others = { bua: 0, wifi: 0, service: 0, items: [] };
+        target.others.bua = parseFloat(document.getElementById('otherBua').value) || 0;
+        target.others.wifi = parseFloat(document.getElementById('otherWifi').value) || 0;
+        target.others.service = parseFloat(document.getElementById('otherService').value) || 0;
+        state.updatedAt = Date.now();
+        hasSavedLocal = true;
+        saveLocal();
+        renderAll();
+        if (pushCloud && getFirebaseEndpoint()) pushToCloud();
+        else scheduleCloudPush();
+      }
+      ['otherBua', 'otherWifi', 'otherService'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => syncBillsFromInputs(false));
+        el.addEventListener('change', () => syncBillsFromInputs(true));
+      });
+
+      document.getElementById('addOtherItemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = parseFloat(document.getElementById('otherItemAmount').value) || 0;
+        const remark = document.getElementById('otherItemRemark').value.trim();
+        if (!remark) return;
+        const target = getEditableTarget();
+        if (!target.others) target.others = { bua: 0, wifi: 0, service: 0, items: [] };
+        if (!target.others.items) target.others.items = [];
+        target.others.items.push({ id: uid('ot'), amount, remark });
+        document.getElementById('otherItemAmount').value = '';
+        document.getElementById('otherItemRemark').value = '';
+        commitState();
+        showToast('Added other expense');
+      });
+
+      document.getElementById('applyBulkRentBtn').addEventListener('click', () => {
+        const val = parseFloat(document.getElementById('bulkRentInput').value);
+        if (isNaN(val) || val < 0) { showToast('Enter a valid rent amount'); return; }
+        const target = getEditableTarget();
+        if (target === state) {
+          state.members.forEach(m => { m.rent = val; });
+        } else {
+          if (!target.memberRents) target.memberRents = {};
+          state.members.forEach(m => { target.memberRents[m.id] = val; });
+        }
+        commitState();
+        showToast(`Applied ৳${val} rent to all members`);
+      });
+
+      function setMemberRentOrPaid(memberId, field, value) {
+        const target = getEditableTarget();
+        if (target === state) {
+          const member = state.members.find(x => x.id === memberId);
+          if (member) member[field] = value;
+        } else {
+          const mapKey = field === 'rent' ? 'memberRents' : 'memberOthersPaid';
+          if (!target[mapKey]) target[mapKey] = {};
+          target[mapKey][memberId] = value;
+        }
+      }
+
+      document.addEventListener('input', (e) => {
+        const rentId = e.target.getAttribute('data-rent-id');
+        if (rentId) {
+          setMemberRentOrPaid(rentId, 'rent', parseFloat(e.target.value) || 0);
+          state.updatedAt = Date.now();
+          hasSavedLocal = true;
+          saveLocal();
+          scheduleCloudPush();
+          return;
+        }
+        const paidId = e.target.getAttribute('data-paid-id');
+        if (paidId) {
+          setMemberRentOrPaid(paidId, 'othersPaid', parseFloat(e.target.value) || 0);
+          state.updatedAt = Date.now();
+          hasSavedLocal = true;
+          saveLocal();
+          scheduleCloudPush();
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const rentId = e.target.getAttribute('data-rent-id');
+        if (rentId) {
+          setMemberRentOrPaid(rentId, 'rent', parseFloat(e.target.value) || 0);
+          commitState();
+          return;
+        }
+        const paidId = e.target.getAttribute('data-paid-id');
+        if (paidId) {
+          setMemberRentOrPaid(paidId, 'othersPaid', parseFloat(e.target.value) || 0);
+          commitState();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const mealId = e.target.getAttribute('data-del-meal');
+        if (mealId) {
+          const mTarget = getEditableTarget();
+          mTarget.meals = (mTarget.meals || []).filter(x => x.id !== mealId);
+          commitState();
+          return;
+        }
+        const bazarId = e.target.getAttribute('data-del-bazar');
+        if (bazarId) {
+          const mTarget = getEditableTarget();
+          const target = (mTarget.bazars || []).find(x => x.id === bazarId);
+          if (target) {
+            let itemInfo = target.note || '';
+            if (target.detailId) {
+              const det = (mTarget.bazarDetails || []).find(d => d.id === target.detailId);
+              if (det && det.items) itemInfo = formatItemsForLog(det.items);
+              mTarget.bazarDetails = (mTarget.bazarDetails || []).filter(d => d.id !== target.detailId);
+            }
+            logBazarActivity('Deleted', `${getMemberName(target.memberId)} (${target.date}): ৳${target.amount}${itemInfo ? ' — ' + itemInfo : ''}`);
+          }
+          mTarget.bazars = (mTarget.bazars || []).filter(x => x.id !== bazarId);
+          commitState();
+          return;
+        }
+        const removeExtraKey = e.target.getAttribute('data-remove-extra-row');
+        if (removeExtraKey) {
+          const row = document.querySelector(`.extra-others-row[data-extra-key="${removeExtraKey}"]`);
+          if (row) row.remove();
+          updateBazarChecklistTotal();
+          return;
+        }
+        const editDetailId = e.target.getAttribute('data-edit-bazar-detail');
+        if (editDetailId) {
+          const mTarget = getEditableTarget();
+          const target = (mTarget.bazarDetails || []).find(d => d.id === editDetailId);
+          if (target) {
+            editingBazarDetailId = editDetailId;
+            document.getElementById('bazarEntryDate').value = target.date || todayStr;
+            document.querySelectorAll('.extra-others-row').forEach(el => el.remove());
+            document.querySelectorAll('[data-bazar-qty], [data-bazar-price], [data-bazar-remark]').forEach(el => { el.value = ''; });
+            const tbody = document.getElementById('bazarChecklistBody');
+            (target.items || []).forEach(it => {
+              if (it.key === 'others_extra') {
+                tbody.appendChild(createExtraOthersRow(it));
+                return;
+              }
+              const qEl = document.querySelector(`[data-bazar-qty="${it.key}"]`);
+              const uEl = document.querySelector(`[data-bazar-unit="${it.key}"]`);
+              const pEl = document.querySelector(`[data-bazar-price="${it.key}"]`);
+              const rEl = document.querySelector(`[data-bazar-remark="${it.key}"]`);
+              if (qEl && it.qty) qEl.value = it.qty;
+              if (uEl && it.unit) uEl.value = it.unit;
+              if (pEl && it.price) pEl.value = it.price;
+              if (rEl && it.remark) rEl.value = it.remark;
+            });
+            updateBazarChecklistTotal();
+            document.getElementById('saveBazarEntryBtnText').textContent = 'Update Bazar Entry';
+            document.getElementById('cancelBazarEditBtn').classList.remove('hidden');
+            document.getElementById('bazarItemListForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          return;
+        }
+        const detailId = e.target.getAttribute('data-del-bazar-detail');
+        if (detailId) {
+          const mTarget = getEditableTarget();
+          const target = (mTarget.bazarDetails || []).find(d => d.id === detailId);
+          if (target) {
+            const itemSummary = formatItemsForLog(target.items);
+            logBazarActivity('Deleted', `${getMemberName(target.memberId)} (${target.date}): ৳${target.totalAmount}${itemSummary ? ' — ' + itemSummary : ''}`);
+          }
+          mTarget.bazarDetails = (mTarget.bazarDetails || []).filter(d => d.id !== detailId);
+          mTarget.bazars = (mTarget.bazars || []).filter(b => b.detailId !== detailId);
+          if (editingBazarDetailId === detailId) resetBazarEntryForm();
+          commitState();
+          showToast('Bazar entry deleted');
+          return;
+        }
+        const otherId = e.target.getAttribute('data-del-other');
+        if (otherId) {
+          const mTarget = getEditableTarget();
+          if (mTarget.others) mTarget.others.items = (mTarget.others.items || []).filter(x => x.id !== otherId);
+          commitState();
+          return;
+        }
+        const restoreTrashId = e.target.getAttribute('data-restore-trash');
+        if (restoreTrashId) {
+          const item = (state.trash || []).find(t => t.id === restoreTrashId);
+          if (item && item.snapshot) {
+            const snap = item.snapshot;
+            state.month = snap.month || 'December 2026';
+            state.members = snap.members || [];
+            state.meals = snap.meals || [];
+            state.bazars = snap.bazars || [];
+            state.bazarDetails = snap.bazarDetails || [];
+            state.others = snap.others || { bua: 0, wifi: 0, service: 0, items: [] };
+            state.trash = (state.trash || []).filter(t => t.id !== restoreTrashId);
+            trashModal.classList.add('hidden');
+            commitState();
+            showToast('Restored from Trash');
+          }
+          return;
+        }
+        const delTrashId = e.target.getAttribute('data-delete-trash');
+        if (delTrashId) {
+          state.trash = (state.trash || []).filter(t => t.id !== delTrashId);
+          commitState();
+          renderTrashList();
+          showToast('Deleted permanently');
+          return;
+        }
+        const memberId = e.target.getAttribute('data-del-member');
+        if (memberId) {
+          state.members = state.members.filter(x => x.id !== memberId);
+          state.meals = state.meals.filter(x => x.memberId !== memberId);
+          state.bazars = state.bazars.filter(x => x.memberId !== memberId);
+          state.bazarDetails = (state.bazarDetails || []).filter(x => x.memberId !== memberId);
+          commitState();
+          showToast('Member removed');
+        }
+      });
+
+      document.getElementById('syncNowBtn').addEventListener('click', () => pullFromCloud(true));
+
+      // Reset & Trash
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('openResetBtn').addEventListener('click', () => resetModal.classList.remove('hidden'));
+      document.getElementById('cancelResetBtn').addEventListener('click', () => resetModal.classList.add('hidden'));
+
+      function archiveCurrentToTrash() {
+        pruneTrash();
+        const vData = getViewingData();
+        const m = computeMetrics();
+        const hasData = vData.meals.length > 0 || vData.bazars.length > 0 || m.totalOthersAndRent > 0 || state.members.length > 0;
+        if (!hasData) return;
+        const now = Date.now();
+        const deletedDate = new Date(now).toLocaleString('en-GB', {
+          year: 'numeric', month: 'short', day: '2-digit',
+          hour: '2-digit', minute: '2-digit'
+        });
+        const snapshot = {
+          month: vData.label || state.month,
+          members: JSON.parse(JSON.stringify(state.members)),
+          meals: JSON.parse(JSON.stringify(vData.meals)),
+          bazars: JSON.parse(JSON.stringify(vData.bazars)),
+          bazarDetails: JSON.parse(JSON.stringify(vData.bazarDetails || [])),
+          others: JSON.parse(JSON.stringify(vData.others))
+        };
+        if (!Array.isArray(state.trash)) state.trash = [];
+        state.trash.push({
+          id: uid('tr'),
+          deletedAt: now,
+          deletedDate,
+          expiresAt: now + SEVEN_DAYS_MS,
+          label: `${vData.label || state.month || 'Mess'} (${Number(m.wholeTotalMeal.toFixed(1))} meals, ৳${Math.round(m.grandTotal)})`,
+          snapshot
+        });
+      }
+
+      document.getElementById('confirmDemoDataBtn').addEventListener('click', () => {
+        archiveCurrentToTrash();
+        const vData = getViewingData();
+        const target = getEditableTarget();
+        target.meals = [];
+        target.bazars = [];
+        target.bazarDetails = [];
+        target.bazarActivity = [];
+        target.others = { bua: 0, wifi: 0, service: 0, items: [] };
+        if (target === state) {
+          state.members.forEach(m => {
+            m.rent = 0;
+            m.othersPaid = 0;
+          });
+        } else {
+          target.memberRents = {};
+          target.memberOthersPaid = {};
+        }
+        resetModal.classList.add('hidden');
+        commitState();
+        showToast(`${vData.label || state.month} reset to 0 & saved to Trash`);
+      });
+
+      const trashModal = document.getElementById('trashModal');
+      document.getElementById('openTrashBtn').addEventListener('click', () => {
+        renderTrashList();
+        trashModal.classList.remove('hidden');
+      });
+      document.getElementById('closeTrashModalBtn').addEventListener('click', () => trashModal.classList.add('hidden'));
+
+      // Login & Session Helpers
+      function saveSession(sess) {
+        viewingMonthKey = null;
+        currentSession = sess;
+        const json = sess ? JSON.stringify(sess) : '';
+        try {
+          if (sess) localStorage.setItem(SESSION_KEY, json);
+          else localStorage.removeItem(SESSION_KEY);
+        } catch (e) {}
+        try {
+          if (sess) sessionStorage.setItem(SESSION_KEY, json);
+          else sessionStorage.removeItem(SESSION_KEY);
+        } catch (e) {}
+        try {
+          if (sess) document.cookie = `${SESSION_KEY}=${encodeURIComponent(json)}; path=/; max-age=31536000; SameSite=Lax`;
+          else document.cookie = `${SESSION_KEY}=; path=/; max-age=0`;
+        } catch (e) {}
+        saveWindowName();
+      }
+
+      function loadSession() {
+        let raw = null;
+        try { raw = localStorage.getItem(SESSION_KEY); } catch (e) {}
+        if (!raw) { try { raw = sessionStorage.getItem(SESSION_KEY); } catch (e) {} }
+        if (!raw) {
+          try {
+            if (document.cookie) {
+              const match = document.cookie.split('; ').find(c => c.startsWith(SESSION_KEY + '='));
+              if (match) raw = decodeURIComponent(match.split('=')[1]);
+            }
+          } catch (e) {}
+        }
+        try { if (raw) currentSession = JSON.parse(raw); } catch (e) {}
+        if (!currentSession) {
+          try {
+            if (window.name && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+              const payload = JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length));
+              if (payload && payload.currentSession) currentSession = payload.currentSession;
+            }
+          } catch (e) {}
+        }
+      }
+
+      function updateAuthView() {
+        const loginScreen = document.getElementById('loginScreen');
+        const appContainer = document.getElementById('appContainer');
+        if (currentSession) {
+          loginScreen.classList.add('hidden');
+          appContainer.classList.remove('hidden');
+          applyRolePermissions();
+        } else {
+          appContainer.classList.add('hidden');
+          loginScreen.classList.remove('hidden');
+        }
+      }
+
+      function findMemberIdByName(name) {
+        const m = state.members.find(x => x.name.toLowerCase() === name.toLowerCase());
+        return m ? m.id : (state.members[0] ? state.members[0].id : '');
+      }
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pw = document.getElementById('loginPinInput').value.trim();
+        const errEl = document.getElementById('loginErrorMsg');
+        const admins = state.adminAuth || { bayzid: 'bayzid0099', zitu: 'zitu0099' };
+
+        if (pw === admins.bayzid) {
+          errEl.classList.add('hidden');
+          document.getElementById('loginPinInput').value = '';
+          saveSession({ role: 'admin', memberId: findMemberIdByName('Bayzid'), name: 'Bayzid' });
+          updateAuthView();
+          renderAll();
+          return;
+        }
+        if (pw === admins.zitu) {
+          errEl.classList.add('hidden');
+          document.getElementById('loginPinInput').value = '';
+          saveSession({ role: 'admin', memberId: findMemberIdByName('Zitu'), name: 'Zitu' });
+          updateAuthView();
+          renderAll();
+          return;
+        }
+
+        const matchedMember = state.members.find(m => (m.password || '').toLowerCase() === pw.toLowerCase());
+        if (matchedMember) {
+          errEl.classList.add('hidden');
+          document.getElementById('loginPinInput').value = '';
+          saveSession({ role: 'member', memberId: matchedMember.id, name: matchedMember.name });
+          updateAuthView();
+          renderAll();
+          return;
+        }
+
+        errEl.textContent = 'Wrong password. Please try again.';
+        errEl.classList.remove('hidden');
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        saveSession(null);
+        updateAuthView();
+      });
+
+      // Manage Passwords Modal (Admin Only)
+      const pinModal = document.getElementById('pinModal');
+      document.getElementById('openPinModalBtn').addEventListener('click', () => {
+        const admins = state.adminAuth || { bayzid: 'bayzid0099', zitu: 'zitu0099' };
+        document.getElementById('adminPassBayzid').value = admins.bayzid;
+        document.getElementById('adminPassZitu').value = admins.zitu;
+        document.getElementById('memberPasswordsContainer').innerHTML = state.members.map(m => `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-700 w-28 truncate">${escapeHtml(m.name)}</span>
+            <input type="text" data-member-pw-id="${escapeHtml(m.id)}" value="${escapeHtml(m.password || (m.name + '1234'))}" class="flex-1 px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+          </div>
+        `).join('');
+        pinModal.classList.remove('hidden');
+      });
+      document.getElementById('closePinModalBtn').addEventListener('click', () => pinModal.classList.add('hidden'));
+      document.getElementById('changePinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const bPw = document.getElementById('adminPassBayzid').value.trim();
+        const zPw = document.getElementById('adminPassZitu').value.trim();
+        if (!bPw || !zPw) return;
+        state.adminAuth = { bayzid: bPw, zitu: zPw };
+        document.querySelectorAll('[data-member-pw-id]').forEach(inp => {
+          const mid = inp.getAttribute('data-member-pw-id');
+          const m = state.members.find(x => x.id === mid);
+          if (m && inp.value.trim()) m.password = inp.value.trim();
+        });
+        pinModal.classList.add('hidden');
+        commitState();
+        showToast('All passwords updated');
+      });
+
+      // Init
+      document.getElementById('mealDate').value = todayStr;
+      document.getElementById('bazarEntryDate').value = todayStr;
+      renderBazarChecklist();
+      loadLocal();
+      loadSession();
+      renderAll();
+      updateAuthView();
+      startAutoSync();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    })();
+  </script>
+</body>
+</html>
