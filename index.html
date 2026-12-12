@@ -93,6 +93,10 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <span id="loggedInUserBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"></span>
+          <button id="openMyPasswordBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Change My Password">
+            <i data-lucide="lock" class="w-4 h-4 text-indigo-600"></i>
+            <span class="hidden sm:inline">My Password</span>
+          </button>
           <button id="openPinModalBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Passwords">
             <i data-lucide="key-round" class="w-4 h-4 text-emerald-600"></i>
             <span class="hidden sm:inline">Passwords</span>
@@ -569,6 +573,40 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Change My Password Modal (All Users) -->
+  <div id="myPasswordModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full shadow-xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="lock" class="w-5 h-5 text-indigo-600"></i>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Change My Password</h3>
+            <p id="myPasswordUserLabel" class="text-xs text-slate-500"></p>
+          </div>
+        </div>
+        <button id="closeMyPasswordModalBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="myPasswordForm" class="space-y-3">
+        <div>
+          <label for="myCurrentPassword" class="block text-xs font-medium text-slate-700 mb-1">Current Password</label>
+          <input id="myCurrentPassword" type="password" placeholder="Enter current password" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+        </div>
+        <div>
+          <label for="myNewPassword" class="block text-xs font-medium text-slate-700 mb-1">New Password</label>
+          <input id="myNewPassword" type="password" minlength="4" placeholder="At least 4 characters" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+        </div>
+        <div>
+          <label for="myConfirmPassword" class="block text-xs font-medium text-slate-700 mb-1">Confirm New Password</label>
+          <input id="myConfirmPassword" type="password" minlength="4" placeholder="Re-enter new password" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+        </div>
+        <div id="myPasswordErrorMsg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+        <button type="submit" class="w-full py-2 px-4 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">Update My Password</button>
+      </form>
+    </div>
   </div>
 
   <!-- Passwords Modal (Admin Only) -->
@@ -2335,6 +2373,84 @@
       document.getElementById('logoutBtn').addEventListener('click', () => {
         saveSession(null);
         updateAuthView();
+      });
+
+      // Change My Password Modal (All Logged-in Users)
+      const myPasswordModal = document.getElementById('myPasswordModal');
+      const myPwErrEl = document.getElementById('myPasswordErrorMsg');
+      document.getElementById('openMyPasswordBtn').addEventListener('click', () => {
+        if (!currentSession) return;
+        document.getElementById('myPasswordUserLabel').textContent =
+          (currentSession.role === 'admin' ? 'Admin: ' : 'Member: ') + currentSession.name;
+        document.getElementById('myCurrentPassword').value = '';
+        document.getElementById('myNewPassword').value = '';
+        document.getElementById('myConfirmPassword').value = '';
+        myPwErrEl.classList.add('hidden');
+        myPasswordModal.classList.remove('hidden');
+      });
+      document.getElementById('closeMyPasswordModalBtn').addEventListener('click', () => {
+        myPasswordModal.classList.add('hidden');
+      });
+      document.getElementById('myPasswordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!currentSession) return;
+        syncSessionMemberId();
+        const curPw = document.getElementById('myCurrentPassword').value.trim();
+        const newPw = document.getElementById('myNewPassword').value.trim();
+        const confPw = document.getElementById('myConfirmPassword').value.trim();
+        const showMyPwErr = (msg) => {
+          myPwErrEl.textContent = msg;
+          myPwErrEl.classList.remove('hidden');
+        };
+
+        if (newPw.length < 4) {
+          showMyPwErr('New password must be at least 4 characters.');
+          return;
+        }
+        if (newPw !== confPw) {
+          showMyPwErr('New password and confirmation do not match.');
+          return;
+        }
+
+        const admins = state.adminAuth || { bayzid: 'bayzid0099', zitu: 'zitu0099' };
+        const isAdmin = currentSession.role === 'admin';
+        const adminKey = currentSession.name.toLowerCase();
+
+        if (isAdmin && (adminKey === 'bayzid' || adminKey === 'zitu')) {
+          if (curPw !== admins[adminKey]) {
+            showMyPwErr('Current password is incorrect.');
+            return;
+          }
+          const otherAdminPw = adminKey === 'bayzid' ? admins.zitu : admins.bayzid;
+          const dupMember = state.members.find(m => (m.password || '').toLowerCase() === newPw.toLowerCase());
+          if (newPw.toLowerCase() === (otherAdminPw || '').toLowerCase() || dupMember) {
+            showMyPwErr('This password is already used by another account. Choose a different one.');
+            return;
+          }
+          state.adminAuth = { ...admins, [adminKey]: newPw };
+        } else {
+          const member = state.members.find(m => m.id === currentSession.memberId);
+          if (!member) {
+            showMyPwErr('Member account not found.');
+            return;
+          }
+          if ((member.password || '').toLowerCase() !== curPw.toLowerCase()) {
+            showMyPwErr('Current password is incorrect.');
+            return;
+          }
+          const dupAdmin = newPw === admins.bayzid || newPw === admins.zitu;
+          const dupMember = state.members.find(m => m.id !== member.id && (m.password || '').toLowerCase() === newPw.toLowerCase());
+          if (dupAdmin || dupMember) {
+            showMyPwErr('This password is already used by another account. Choose a different one.');
+            return;
+          }
+          member.password = newPw;
+        }
+
+        myPwErrEl.classList.add('hidden');
+        myPasswordModal.classList.add('hidden');
+        commitState();
+        showToast('Your password has been updated');
       });
 
       // Manage Passwords Modal (Admin Only)
