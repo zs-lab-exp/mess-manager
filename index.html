@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- === PART 1: HEAD & STYLES === -->
 <head>
+  <!-- 1.1: Meta, Favicon & CDN -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MessManager — Free Mess &amp; Bazar Tracker</title>
@@ -15,6 +17,8 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <!-- 1.1 end -->
+  <!-- 1.2: Custom CSS -->
   <style>
     html, body {
       margin: 0;
@@ -45,9 +49,11 @@
       appearance: textfield;
     }
   </style>
+  <!-- 1.2 end -->
 </head>
+<!-- === PART 1 END === -->
 <body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
-  <!-- Login Screen -->
+  <!-- === PART 2: LOGIN SCREEN === -->
   <div id="loginScreen" class="min-h-[520px] min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-slate-50 to-indigo-50">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 sm:p-7 space-y-5">
       <div class="flex items-center gap-3">
@@ -77,9 +83,12 @@
     </div>
   </div>
 
+  <!-- === PART 2 END === -->
+
+  <!-- === PART 3: APP HEADER & KPI CARDS === -->
   <!-- App Container (hidden until logged in) -->
   <div id="appContainer" class="hidden">
-    <!-- Top Navbar -->
+    <!-- 3.1: Top Navbar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -130,8 +139,9 @@
       </div>
     </header>
 
+    <!-- 3.1 end -->
     <main class="max-w-6xl mx-auto px-2 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
-      <!-- Top KPI Cards -->
+      <!-- 3.2: Top KPI Cards -->
       <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
           <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
@@ -179,7 +189,8 @@
         </div>
       </section>
 
-      <!-- Navigation Tabs -->
+      <!-- 3.2 end -->
+      <!-- 3.3: Navigation Tabs -->
       <nav class="bg-white rounded-2xl border border-slate-200 p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Mess sections">
         <button type="button" role="tab" aria-selected="true" data-tab="summary" class="tab-btn flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -203,7 +214,11 @@
         </button>
       </nav>
 
-      <!-- TAB 1: SUMMARY -->
+      <!-- 3.3 end -->
+      <!-- === PART 3 END === -->
+
+      <!-- === PART 4: TAB PANELS === -->
+      <!-- 4.1: Summary Tab -->
       <section id="tab-summary" class="tab-panel space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
@@ -303,7 +318,8 @@
         </div>
       </section>
 
-      <!-- TAB 2: MEALS & BAZAR -->
+      <!-- 4.1 end -->
+      <!-- 4.2: Total Meals & Bazar Tab -->
       <section id="tab-meals" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
           <h2 class="text-sm sm:text-base font-semibold text-slate-900 mb-3">Add Meal &amp; Bazar Entry</h2>
@@ -373,7 +389,8 @@
         </div>
       </section>
 
-      <!-- TAB 3: BAZAR ENTRY (Personal Itemized List for Logged-In User) -->
+      <!-- 4.2 end -->
+      <!-- 4.3: Bazar Entry Tab -->
       <section id="tab-bazarEntry" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -465,7 +482,8 @@
         </div>
       </section>
 
-      <!-- TAB 4: OTHERS & HOME RENT -->
+      <!-- 4.3 end -->
+      <!-- 4.4: Others & Rent Tab -->
       <section id="tab-others" class="tab-panel hidden space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-5 space-y-4">
@@ -620,7 +638,8 @@
         </div>
       </section>
 
-      <!-- TAB 5: MEMBERS -->
+      <!-- 4.4 end -->
+      <!-- 4.5: Members Tab -->
       <section id="tab-members" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
           <h2 class="text-sm sm:text-base font-semibold text-slate-900 mb-3">Add People by Name</h2>
@@ -641,10 +660,13 @@
           <ul id="membersList" class="divide-y divide-slate-100"></ul>
         </div>
       </section>
+      <!-- 4.5 end -->
+      <!-- === PART 4 END === -->
     </main>
   </div>
 
-  <!-- Change My Password Modal (All Users) -->
+  <!-- === PART 5: MODALS & TOAST === -->
+  <!-- 5.1: Change My Password Modal -->
   <div id="myPasswordModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full shadow-xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -678,7 +700,8 @@
     </div>
   </div>
 
-  <!-- Passwords Modal (Admin Only) -->
+  <!-- 5.1 end -->
+  <!-- 5.2: Manage Passwords Modal -->
   <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full max-h-[85vh] overflow-y-auto shadow-xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -723,7 +746,8 @@
     </div>
   </div>
 
-  <!-- Reset Confirmation Modal -->
+  <!-- 5.2 end -->
+  <!-- 5.3: Reset Modal -->
   <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full shadow-xl p-5 space-y-4">
       <div class="flex items-center gap-2 text-rose-600">
@@ -738,7 +762,8 @@
     </div>
   </div>
 
-  <!-- Trash Modal (7-Day Retention) -->
+  <!-- 5.3 end -->
+  <!-- 5.4: Trash Modal -->
   <div id="trashModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-xl p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -757,11 +782,17 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- 5.4 end -->
+  <!-- 5.5: Toast -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg transition-opacity"></div>
+
+  <!-- 5.5 end -->
+  <!-- === PART 5 END === -->
 
   <script>
     (function () {
+      // === PART 6: CONFIG & STATE ===
+      // 6.1: Constants & Firebase Config
       const STORAGE_KEY = 'mess_manager_state_v5';
       const SYNC_CONFIG_KEY = 'mess_manager_sync_v2';
       const SESSION_KEY = 'mess_manager_session_v2';
@@ -791,6 +822,9 @@
         { key: 'others', label: 'OTHERS BAZAR', defaultUnit: 'kg', hasRemark: true }
       ];
 
+      // 6.1 end
+
+      // 6.2: Month & Default State Helpers
       function formatMonthKey(key) {
         const parts = String(key || '').split('-');
         if (parts.length !== 2) return key;
@@ -876,6 +910,9 @@
         };
       }
 
+      // 6.2 end
+
+      // 6.3: Storage & State Normalization
       let state = getDefaultState();
       let currentSession = null;
       let editingBazarDetailId = null;
@@ -1031,6 +1068,11 @@
         }
       }
 
+      // 6.3 end
+      // === PART 6 END ===
+
+      // === PART 7: CLOUD SYNC & MONTH SWITCHING ===
+      // 7.1: Firebase Push/Pull & Auto-Sync
       function getFirebaseEndpoint() {
         const base = (syncConfig.firebaseUrl || '').trim().replace(/\/+$/, '');
         const room = (syncConfig.roomCode || 'mess-main').trim().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -1103,6 +1145,9 @@
         }, 350);
       }
 
+      // 7.1 end
+
+      // 7.2: Month Bucket & Commit Helpers
       function saveActiveMonthToBucket() {
         if (!state.monthsData || typeof state.monthsData !== 'object') state.monthsData = {};
         const rents = {};
@@ -1165,6 +1210,11 @@
         if (getFirebaseEndpoint()) pushToCloud();
       }
 
+      // 7.2 end
+      // === PART 7 END ===
+
+      // === PART 8: METRICS & RENDERING ===
+      // 8.1: Formatting & Metrics Computation
       function fmtMoney(val, currency = '৳') {
         const num = Number(val) || 0;
         return currency + num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -1354,6 +1404,9 @@
           .replace(/"/g, '&quot;');
       }
 
+      // 8.1 end
+
+      // 8.2: Trash & Bazar Checklist Renderers
       function pruneTrash() {
         const now = Date.now();
         state.trash = (state.trash || []).filter(t => t && t.expiresAt && t.expiresAt > now);
@@ -1469,6 +1522,9 @@
         if (totalEl) totalEl.textContent = fmtMoney(total);
       }
 
+      // 8.2 end
+
+      // 8.3: Main renderAll & Role Permissions
       function syncSessionMemberId() {
         if (currentSession && currentSession.name) {
           const matched = state.members.find(x => x.name.toLowerCase() === currentSession.name.toLowerCase());
@@ -1896,6 +1952,11 @@
         });
       }
 
+      // 8.3 end
+      // === PART 8 END ===
+
+      // === PART 9: PDF EXPORT & EVENT HANDLERS ===
+      // 9.1: Summary PDF Export
       // Download Summary PDF
       function downloadSummaryPdf() {
         if (!window.jspdf || !window.jspdf.jsPDF) {
@@ -2008,6 +2069,9 @@
       document.getElementById('downloadPdfBtn').addEventListener('click', downloadSummaryPdf);
       document.getElementById('summaryPdfInlineBtn').addEventListener('click', downloadSummaryPdf);
 
+      // 9.1 end
+
+      // 9.2: Tabs, Month & Member Handlers
       // Tab Navigation
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2070,6 +2134,9 @@
         input.value = '';
       });
 
+      // 9.2 end
+
+      // 9.3: Meal & Bazar Entry Handlers
       document.getElementById('addMealForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const memberId = document.getElementById('mealMember').value;
@@ -2243,6 +2310,9 @@
         showToast(`Saved ৳${totalAmount} bazar for ${currentSession.name}`);
       });
 
+      // 9.3 end
+
+      // 9.4: Others, Rent & Paid Entry Handlers
       function syncBillsFromInputs(pushCloud) {
         const target = getEditableTarget();
         if (!target.others) target.others = { bua: 0, wifi: 0, service: 0, items: [] };
@@ -2447,6 +2517,9 @@
         }
       });
 
+      // 9.4 end
+
+      // 9.5: Click Delegation, Reset & Trash Handlers
       document.addEventListener('click', (e) => {
         const mealId = e.target.getAttribute('data-del-meal');
         if (mealId) {
@@ -2676,6 +2749,11 @@
       });
       document.getElementById('closeTrashModalBtn').addEventListener('click', () => trashModal.classList.add('hidden'));
 
+      // 9.5 end
+      // === PART 9 END ===
+
+      // === PART 10: AUTHENTICATION, PASSWORDS & INIT ===
+      // 10.1: Session & Login Handlers
       // Login & Session Helpers
       function saveSession(sess) {
         viewingMonthKey = null;
@@ -2791,6 +2869,9 @@
         updateAuthView();
       });
 
+      // 10.1 end
+
+      // 10.2: Self-Service & Admin Password Modals
       // Change My Password Modal (All Logged-in Users)
       const myPasswordModal = document.getElementById('myPasswordModal');
       const myPwErrEl = document.getElementById('myPasswordErrorMsg');
@@ -2929,6 +3010,9 @@
         showToast('Admins & passwords updated');
       });
 
+      // 10.2 end
+
+      // 10.3: App Initialization
       // Init
       document.getElementById('mealDate').value = todayStr;
       document.getElementById('bazarEntryDate').value = todayStr;
@@ -2943,6 +3027,8 @@
       if (window.lucide) {
         window.lucide.createIcons();
       }
+      // 10.3 end
+      // === PART 10 END ===
     })();
   </script>
 </body>
