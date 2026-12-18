@@ -95,67 +95,63 @@
   <div id="appContainer" class="hidden">
     <!-- 3.1: Top Navbar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+      <!-- 3.1 v3: Pinned Top-Right 3-Line Menu + Expanded Summary Dropdown -->
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 flex-nowrap">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
             <i data-lucide="utensils" class="w-4 h-4"></i>
           </div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900">MessManager</h1>
-            <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 truncate">MessManager</h1>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-slate-100 text-slate-700 shrink-0">
               <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              <span id="syncStatusText">Local Mode</span>
+              <span id="syncStatusText" class="hidden sm:inline">Local Mode</span>
             </span>
           </div>
         </div>
 
-        <!-- 3.1 v2: PDF/PNG Download Menu + 3-Line Corner Menu -->
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="loggedInUserBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"></span>
-          <button id="openPinModalBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Passwords">
-            <i data-lucide="key-round" class="w-4 h-4 text-emerald-600"></i>
-            <span class="hidden sm:inline">Passwords</span>
-          </button>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap">
+          <span id="loggedInUserBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0"></span>
 
-          <!-- Summary Export Dropdown (PDF / PNG) -->
-          <div class="relative">
-            <button id="summaryExportMenuBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer shadow-xs">
+          <!-- Summary Export Dropdown (PDF / PNG / Copy Text / Member Statement) -->
+          <div class="relative shrink-0">
+            <button id="summaryExportMenuBtn" type="button" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer shadow-xs">
               <i data-lucide="file-down" class="w-4 h-4"></i>
               <span>Summary</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
             </button>
-            <div id="summaryExportMenu" class="hidden absolute right-0 mt-1.5 w-44 bg-white rounded-xl border border-slate-200 shadow-lg py-1 z-40">
-              <button id="downloadPdfBtn" type="button" class="w-full px-3 py-2 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+            <div id="summaryExportMenu" class="hidden absolute right-0 mt-1.5 w-52 bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 z-40">
+              <button id="downloadPdfBtn" type="button" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer">
                 <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i>
                 <span>Download PDF</span>
               </button>
-              <button id="downloadPngBtn" type="button" class="w-full px-3 py-2 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+              <button id="downloadPngBtn" type="button" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer">
                 <i data-lucide="image" class="w-4 h-4 text-emerald-600"></i>
                 <span>Download PNG</span>
+              </button>
+              <button id="copySummaryTextBtn" type="button" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="copy" class="w-4 h-4 text-amber-600"></i>
+                <span>Copy Summary Text</span>
+              </button>
+              <div class="my-1 border-t border-slate-100"></div>
+              <button id="openMemberStatementBtn" type="button" class="w-full px-3.5 py-2 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="user-check" class="w-4 h-4 text-slate-600"></i>
+                <span>Member Statement</span>
               </button>
             </div>
           </div>
 
-          <button id="syncNowBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Sync Now">
+          <button id="syncNowBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer shrink-0" title="Sync Now">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Sync</span>
           </button>
-          <button id="openTrashBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Trash (7 Days)">
-            <i data-lucide="trash-2" class="w-4 h-4 text-slate-500"></i>
-            <span class="hidden sm:inline">Trash</span>
-            <span id="trashCountBadge" class="px-1.5 py-0.2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">0</span>
-          </button>
-          <button id="openResetBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-rose-600 hover:bg-rose-50 border border-slate-200 transition cursor-pointer" title="Reset Data">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Reset</span>
-          </button>
 
-          <!-- 3-Line Corner Menu (Members, My Password, Login History, Logout) -->
-          <div class="relative">
+          <!-- Pinned 3-Line Corner Menu -->
+          <div class="relative shrink-0">
             <button id="cornerMenuBtn" type="button" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Menu" aria-label="Open menu">
               <i data-lucide="menu" class="w-5 h-5"></i>
             </button>
-            <div id="cornerMenuDropdown" class="hidden absolute right-0 mt-1.5 w-48 bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 z-40">
+            <div id="cornerMenuDropdown" class="hidden absolute right-0 mt-1.5 w-52 bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 z-40">
               <button id="menuMembersBtn" type="button" class="w-full px-3.5 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer">
                 <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
                 <span>Members</span>
@@ -164,9 +160,24 @@
                 <i data-lucide="lock" class="w-4 h-4 text-indigo-600"></i>
                 <span>My Password</span>
               </button>
+              <button id="openPinModalBtn" type="button" class="hidden w-full px-3.5 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer" title="Passwords">
+                <i data-lucide="key-round" class="w-4 h-4 text-emerald-600"></i>
+                <span>Passwords</span>
+              </button>
               <button id="openLoginHistoryBtn" type="button" class="hidden w-full px-3.5 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer">
                 <i data-lucide="history" class="w-4 h-4 text-amber-600"></i>
                 <span>Login History</span>
+              </button>
+              <button id="openTrashBtn" type="button" class="hidden w-full px-3.5 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer" title="Trash (7 Days)">
+                <span class="flex items-center gap-2.5">
+                  <i data-lucide="trash-2" class="w-4 h-4 text-slate-500"></i>
+                  <span>Trash</span>
+                </span>
+                <span id="trashCountBadge" class="px-1.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">0</span>
+              </button>
+              <button id="openResetBtn" type="button" class="hidden w-full px-3.5 py-2 text-left text-sm font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer" title="Reset Data">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Reset</span>
               </button>
               <div class="my-1 border-t border-slate-100"></div>
               <button id="logoutBtn" type="button" class="w-full px-3.5 py-2 text-left text-sm font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer">
@@ -176,8 +187,8 @@
             </div>
           </div>
         </div>
-        <!-- 3.1 v2 end -->
       </div>
+      <!-- 3.1 v3 end -->
     </header>
 
     <!-- 3.1 end -->
@@ -837,19 +848,48 @@
 
   <!-- 5.2 end -->
   <!-- 5.3: Reset Modal -->
+  <!-- 5.3 v2: Admin Password + 3-Step Confirm Reset Modal -->
   <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full shadow-xl p-5 space-y-4">
-      <div class="flex items-center gap-2 text-rose-600">
-        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-        <h3 class="text-base font-bold text-slate-900">Reset Mess Data?</h3>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-rose-600">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          <h3 class="text-base font-bold text-slate-900">Reset Mess Data</h3>
+        </div>
+        <span id="resetStepBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">Step 1/3</span>
       </div>
-      <p class="text-sm text-slate-600">Previous data will be saved in Trash for 7 days.</p>
-      <div class="flex flex-col gap-2">
-        <button id="confirmDemoDataBtn" type="button" class="w-full py-2 px-4 rounded-lg text-sm font-medium bg-slate-100 text-slate-800 hover:bg-slate-200 transition cursor-pointer">Reset Selected Month to 0</button>
-        <button id="cancelResetBtn" type="button" class="w-full py-2 px-4 rounded-lg text-sm font-medium text-slate-500 hover:bg-slate-50 transition cursor-pointer">Cancel</button>
+
+      <!-- Step 1: Verify Admin Password -->
+      <div id="resetStep1" class="space-y-3">
+        <p class="text-xs sm:text-sm text-slate-600">Selected month: <strong id="resetMonthName1" class="text-slate-900"></strong>. Enter your Admin password to start the reset process.</p>
+        <div>
+          <label for="resetAdminPassword" class="block text-xs font-medium text-slate-700 mb-1">Admin Password</label>
+          <input id="resetAdminPassword" type="password" placeholder="Enter your admin password" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <div id="resetErrorMsg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+        <button id="resetStep1NextBtn" type="button" class="w-full py-2 px-4 rounded-lg text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer">Verify &amp; Confirm (1/3)</button>
       </div>
+
+      <!-- Step 2: Second Confirmation -->
+      <div id="resetStep2" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">
+          All meals, bazar, rent, others, and paid entries for <strong id="resetMonthName2"></strong> will be reset to 0. A backup snapshot will stay in Trash for 7 days.
+        </div>
+        <button id="resetStep2NextBtn" type="button" class="w-full py-2 px-4 rounded-lg text-sm font-semibold bg-amber-600 text-white hover:bg-amber-700 transition cursor-pointer">Yes, I Understand (2/3)</button>
+      </div>
+
+      <!-- Step 3: Final Confirmation -->
+      <div id="resetStep3" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-900 font-medium">
+          Final warning: Are you completely sure you want to reset <strong id="resetMonthName3"></strong> to 0 now?
+        </div>
+        <button id="confirmDemoDataBtn" type="button" class="w-full py-2 px-4 rounded-lg text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer">Final Confirm: Reset Now (3/3)</button>
+      </div>
+
+      <button id="cancelResetBtn" type="button" class="w-full py-2 px-4 rounded-lg text-sm font-medium text-slate-500 hover:bg-slate-50 transition cursor-pointer">Cancel</button>
     </div>
   </div>
+  <!-- 5.3 v2 end -->
 
   <!-- 5.3 end -->
   <!-- 5.4: Trash Modal -->
@@ -891,6 +931,44 @@
     </div>
   </div>
   <!-- 5.6 end -->
+  <!-- 5.7: Individual Member Statement Modal -->
+  <div id="memberStatementModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl p-4 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="user-check" class="w-5 h-5 text-indigo-600"></i>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Member Statement</h3>
+            <p class="text-xs text-slate-500">Individual meal, bazar, rent, others &amp; paid breakdown</p>
+          </div>
+        </div>
+        <button id="closeMemberStatementBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <div class="flex items-center gap-2">
+          <label for="statementMemberSelect" class="text-xs font-semibold text-slate-700">Member:</label>
+          <select id="statementMemberSelect" class="px-2.5 py-1.5 text-sm font-medium bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="statementDownloadPdfBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF
+          </button>
+          <button id="statementDownloadPngBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer">
+            <i data-lucide="image" class="w-3.5 h-3.5"></i> PNG
+          </button>
+          <button id="statementCopyTextBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-white hover:bg-amber-700 transition cursor-pointer">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+          </button>
+        </div>
+      </div>
+
+      <div id="memberStatementPreview" class="space-y-4"></div>
+    </div>
+  </div>
+  <!-- 5.7 end -->
   <!-- 5.5: Toast -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg transition-opacity"></div>
 
@@ -2221,6 +2299,18 @@
         showToast('Summary PDF downloaded');
       }
 
+      // 9.1 v3: PDF-Style PNG Summary Export, Copy Summary Text & Member Statement
+      function buildOthersBreakdownText(vData) {
+        const parts = [];
+        if (Number(vData.others.bua) > 0) parts.push(`Bua: Tk ${Math.round(vData.others.bua)}`);
+        if (Number(vData.others.wifi) > 0) parts.push(`Wifi: Tk ${Math.round(vData.others.wifi)}`);
+        if (Number(vData.others.service) > 0) parts.push(`Utility/Service: Tk ${Math.round(vData.others.service)}`);
+        (vData.others.items || []).forEach(it => {
+          parts.push(`${it.remark}: Tk ${Math.round(it.amount)}`);
+        });
+        return parts.length ? parts.join('  |  ') : 'No shared others bills';
+      }
+
       async function downloadSummaryPng() {
         const exportMenu = document.getElementById('summaryExportMenu');
         if (exportMenu) exportMenu.classList.add('hidden');
@@ -2228,38 +2318,102 @@
           showToast('PNG library still loading, please try again');
           return;
         }
-        // Switch to summary tab temporarily if hidden
-        const summaryTab = document.getElementById('tab-summary');
-        const wasHidden = summaryTab.classList.contains('hidden');
-        if (wasHidden) summaryTab.classList.remove('hidden');
-
         const vData = getViewingData();
-        const kpiSection = document.querySelector('main > section');
+        const metrics = computeMetrics();
+        const monthTitle = escapeHtml(vData.label || state.month || 'Current Cycle');
+        const othersBreakdownText = escapeHtml(buildOthersBreakdownText(vData));
+
+        const mealRows = metrics.rows.map(r => `
+          <tr>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#0f172a;font-weight:500;">${escapeHtml(r.name)}</td>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#334155;">${Number(r.totalMeal.toFixed(2))}</td>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#334155;">Tk ${Math.round(r.totalBazar)}</td>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#334155;">Tk ${Math.round(r.mealCost)}</td>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#334155;">${escapeHtml(formatDueText(r.mealDue))}</td>
+          </tr>
+        `).join('');
+
+        const othersRows = metrics.rows.map(r => `
+          <tr>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#0f172a;font-weight:500;">${escapeHtml(r.name)}</td>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#334155;">Tk ${Math.round(r.othersShare)}</td>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#334155;">Tk ${Math.round(r.rent)}</td>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#334155;">Tk ${Math.round(r.othersPaid)}</td>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#334155;">${escapeHtml(formatDueText(r.othersDue))}</td>
+          </tr>
+        `).join('');
+
+        const totalRows = metrics.rows.map(r => `
+          <tr>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#0f172a;font-weight:500;">${escapeHtml(r.name)}</td>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#334155;">${escapeHtml(formatDueText(r.mealDue))}</td>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#334155;">${escapeHtml(formatDueText(r.othersDue))}</td>
+            <td style="padding:7px 10px;border:1px solid #cbd5e1;color:#0f172a;font-weight:600;">${escapeHtml(formatDueText(r.totalDue))}</td>
+          </tr>
+        `).join('');
+
         const wrapper = document.createElement('div');
         wrapper.style.position = 'fixed';
         wrapper.style.left = '-9999px';
         wrapper.style.top = '0';
-        wrapper.style.width = '900px';
-        wrapper.style.background = '#f8fafc';
-        wrapper.style.padding = '24px';
-        wrapper.style.fontFamily = 'Inter, sans-serif';
+        wrapper.style.width = '794px';
+        wrapper.style.background = '#ffffff';
+        wrapper.style.padding = '40px';
+        wrapper.style.fontFamily = 'Inter, Arial, sans-serif';
+        wrapper.style.color = '#0f172a';
+        wrapper.innerHTML = `
+          <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">MessManager Summary — ${monthTitle}</div>
+          <div style="font-size:12px;color:#475569;line-height:1.6;margin-bottom:20px;">
+            Generated: ${todayStr} &nbsp;|&nbsp; Whole Meal: ${Number(metrics.wholeTotalMeal.toFixed(2))} &nbsp;|&nbsp; Whole Bazar: Tk ${Math.round(metrics.wholeTotalBazar)} &nbsp;|&nbsp; Per Meal Cost: Tk ${metrics.perMealCost.toFixed(2)}<br/>
+            Shared Others (Bua+Wifi+Utility+Extra): Tk ${Math.round(metrics.totalSharedOthers)} &nbsp;|&nbsp; Total Home Rent: Tk ${Math.round(metrics.totalRent)} &nbsp;|&nbsp; Total Mess Cost: Tk ${Math.round(metrics.grandTotal)}
+          </div>
 
-        const header = document.createElement('div');
-        header.style.marginBottom = '16px';
-        header.innerHTML = `<div style="font-size:20px;font-weight:700;color:#0f172a;">MessManager Summary — ${escapeHtml(vData.label || state.month)}</div><div style="font-size:12px;color:#64748b;margin-top:2px;">Generated: ${todayStr}</div>`;
-        wrapper.appendChild(header);
-        if (kpiSection) wrapper.appendChild(kpiSection.cloneNode(true));
-        summaryTab.querySelectorAll('.bg-white.rounded-2xl.border.overflow-hidden').forEach(card => {
-          const clone = card.cloneNode(true);
-          clone.style.marginTop = '16px';
-          const inlineBtn = clone.querySelector('#summaryPdfInlineBtn');
-          if (inlineBtn) inlineBtn.remove();
-          wrapper.appendChild(clone);
-        });
+          <div style="font-size:15px;font-weight:600;color:#059669;margin-bottom:8px;">1. Meal Summary</div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:24px;">
+            <thead>
+              <tr style="background:#059669;color:#ffffff;text-align:left;">
+                <th style="padding:8px 10px;border:1px solid #059669;">Name</th>
+                <th style="padding:8px 10px;border:1px solid #059669;">Total Meal</th>
+                <th style="padding:8px 10px;border:1px solid #059669;">Total Bazar</th>
+                <th style="padding:8px 10px;border:1px solid #059669;">Total Meal Cost</th>
+                <th style="padding:8px 10px;border:1px solid #059669;">Due (Given / Taken)</th>
+              </tr>
+            </thead>
+            <tbody>${mealRows}</tbody>
+          </table>
+
+          <div style="font-size:15px;font-weight:600;color:#4f46e5;margin-bottom:4px;">2. Others &amp; Home Rent Summary</div>
+          <div style="font-size:11px;color:#475569;margin-bottom:8px;">${othersBreakdownText}</div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:24px;">
+            <thead>
+              <tr style="background:#4f46e5;color:#ffffff;text-align:left;">
+                <th style="padding:8px 10px;border:1px solid #4f46e5;">Name</th>
+                <th style="padding:8px 10px;border:1px solid #4f46e5;">Utility/Bua/Wifi/Others</th>
+                <th style="padding:8px 10px;border:1px solid #4f46e5;">Home Rent</th>
+                <th style="padding:8px 10px;border:1px solid #4f46e5;">Paid</th>
+                <th style="padding:8px 10px;border:1px solid #4f46e5;">Due (Given / Taken)</th>
+              </tr>
+            </thead>
+            <tbody>${othersRows}</tbody>
+          </table>
+
+          <div style="font-size:15px;font-weight:600;color:#0f172a;margin-bottom:8px;">3. Total Due (Final Settlement)</div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead>
+              <tr style="background:#1e293b;color:#ffffff;text-align:left;">
+                <th style="padding:8px 10px;border:1px solid #1e293b;">Name</th>
+                <th style="padding:8px 10px;border:1px solid #1e293b;">Meal Due</th>
+                <th style="padding:8px 10px;border:1px solid #1e293b;">Others &amp; Rent Due</th>
+                <th style="padding:8px 10px;border:1px solid #1e293b;">Total Due (Given / Taken)</th>
+              </tr>
+            </thead>
+            <tbody>${totalRows}</tbody>
+          </table>
+        `;
         document.body.appendChild(wrapper);
 
         try {
-          const canvas = await window.html2canvas(wrapper, { scale: 2, backgroundColor: '#f8fafc' });
+          const canvas = await window.html2canvas(wrapper, { scale: 2, backgroundColor: '#ffffff' });
           const safeMonth = (vData.label || state.month || 'mess').toLowerCase().replace(/[^a-z0-9]+/g, '-');
           const link = document.createElement('a');
           link.download = `mess-summary-${safeMonth}.png`;
@@ -2270,8 +2424,267 @@
           showToast('Could not generate PNG');
         } finally {
           document.body.removeChild(wrapper);
-          if (wasHidden) summaryTab.classList.add('hidden');
         }
+      }
+
+      async function copyTextSafe(text, successMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Could not copy text');
+        }
+      }
+
+      function copySummaryText() {
+        const exportMenu = document.getElementById('summaryExportMenu');
+        if (exportMenu) exportMenu.classList.add('hidden');
+        const vData = getViewingData();
+        const metrics = computeMetrics();
+        const lines = [
+          `MessManager Summary — ${vData.label || state.month}`,
+          `Updated: ${todayStr}`,
+          `Whole Meal: ${Number(metrics.wholeTotalMeal.toFixed(2))} | Bazar: Tk ${Math.round(metrics.wholeTotalBazar)} | Per Meal: Tk ${metrics.perMealCost.toFixed(2)}`,
+          `Shared Others: Tk ${Math.round(metrics.totalSharedOthers)} | Rent: Tk ${Math.round(metrics.totalRent)} | Total Cost: Tk ${Math.round(metrics.grandTotal)}`,
+          ``,
+          `Final Settlement (Given / Taken):`
+        ];
+        metrics.rows.forEach(r => {
+          lines.push(`• ${r.name}: ${formatDueText(r.totalDue)} (Meal: ${Number(r.totalMeal.toFixed(2))}, Bazar: Tk ${Math.round(r.totalBazar)}, Rent: Tk ${Math.round(r.rent)}, Others: Tk ${Math.round(r.othersShare)}, Paid: Tk ${Math.round(r.othersPaid)})`);
+        });
+        copyTextSafe(lines.join('\n'), 'Summary text copied!');
+      }
+
+      function getMemberStatementData(memberId) {
+        const vData = getViewingData();
+        const metrics = computeMetrics();
+        const row = metrics.rows.find(r => r.id === memberId) || metrics.rows[0];
+        if (!row) return null;
+        const meals = (vData.meals || []).filter(x => x.memberId === row.id).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const bazars = (vData.bazars || []).filter(x => x.memberId === row.id).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const paidList = (vData.paidEntries || []).filter(x => x.memberId === row.id).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const othersSubmitted = (vData.others && Array.isArray(vData.others.items) ? vData.others.items : []).filter(x => x.memberId === row.id);
+        return { vData, metrics, row, meals, bazars, paidList, othersSubmitted };
+      }
+
+      function renderMemberStatement() {
+        const sel = document.getElementById('statementMemberSelect');
+        const preview = document.getElementById('memberStatementPreview');
+        const data = getMemberStatementData(sel.value);
+        if (!data) {
+          preview.innerHTML = '<div class="py-8 text-center text-sm text-slate-400">No members found.</div>';
+          return;
+        }
+        const { vData, metrics, row, meals, bazars, paidList, othersSubmitted } = data;
+        const monthTitle = escapeHtml(vData.label || state.month || 'Current Cycle');
+        const mealRows = meals.length
+          ? meals.map(m => `<tr><td class="px-2.5 py-1.5 border border-slate-200">${escapeHtml(m.date || '-')}</td><td class="px-2.5 py-1.5 border border-slate-200 text-right font-medium">${Number(Number(m.count || 0).toFixed(2))}</td></tr>`).join('')
+          : '<tr><td colspan="2" class="px-2.5 py-3 text-center text-slate-400 border border-slate-200">No meal entries</td></tr>';
+        const bazarRows = bazars.length
+          ? bazars.map(b => `<tr><td class="px-2.5 py-1.5 border border-slate-200">${escapeHtml(b.date || '-')}</td><td class="px-2.5 py-1.5 border border-slate-200">${escapeHtml(b.note || 'Bazar')}</td><td class="px-2.5 py-1.5 border border-slate-200 text-right font-medium">Tk ${Math.round(Number(b.amount || 0))}</td></tr>`).join('')
+          : '<tr><td colspan="3" class="px-2.5 py-3 text-center text-slate-400 border border-slate-200">No bazar entries</td></tr>';
+        const paidCombined = [
+          ...paidList.map(p => ({ date: p.date || '-', label: p.note || 'Paid Entry', amount: Number(p.amount || 0) })),
+          ...othersSubmitted.map(o => ({ date: o.date || '-', label: `Others: ${o.remark || 'Item'}`, amount: Number(o.amount || 0) }))
+        ];
+        const paidRows = paidCombined.length
+          ? paidCombined.map(p => `<tr><td class="px-2.5 py-1.5 border border-slate-200">${escapeHtml(p.date)}</td><td class="px-2.5 py-1.5 border border-slate-200">${escapeHtml(p.label)}</td><td class="px-2.5 py-1.5 border border-slate-200 text-right font-medium">Tk ${Math.round(p.amount)}</td></tr>`).join('')
+          : '<tr><td colspan="3" class="px-2.5 py-3 text-center text-slate-400 border border-slate-200">No paid / others entries</td></tr>';
+
+        preview.innerHTML = `
+          <div id="memberStatementCapture" class="bg-white border border-slate-200 rounded-xl p-4 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
+              <div>
+                <div class="text-lg font-bold text-slate-900">${escapeHtml(row.name)} — Statement</div>
+                <div class="text-xs text-slate-500">${monthTitle} | Generated: ${todayStr} | Per Meal Cost: Tk ${metrics.perMealCost.toFixed(2)}</div>
+              </div>
+              <div class="px-3 py-1 rounded-lg text-xs font-bold ${row.totalDue > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : row.totalDue < 0 ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700'}">
+                Total: ${escapeHtml(formatDueText(row.totalDue))}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">Total Meal</div><div class="text-sm font-bold text-slate-900">${Number(row.totalMeal.toFixed(2))}</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">Total Bazar</div><div class="text-sm font-bold text-slate-900">Tk ${Math.round(row.totalBazar)}</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">Meal Cost</div><div class="text-sm font-bold text-slate-900">Tk ${Math.round(row.mealCost)}</div></div>
+              <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200"><div class="text-emerald-700">Meal Due</div><div class="text-sm font-bold text-emerald-800">${escapeHtml(formatDueText(row.mealDue))}</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">Others Share</div><div class="text-sm font-bold text-slate-900">Tk ${Math.round(row.othersShare)}</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">Home Rent</div><div class="text-sm font-bold text-slate-900">Tk ${Math.round(row.rent)}</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">Total Paid</div><div class="text-sm font-bold text-slate-900">Tk ${Math.round(row.othersPaid)}</div></div>
+              <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200"><div class="text-indigo-700">Others &amp; Rent Due</div><div class="text-sm font-bold text-indigo-800">${escapeHtml(formatDueText(row.othersDue))}</div></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <div class="font-semibold text-emerald-700 mb-1">Meal Entries (${meals.length})</div>
+                <table class="w-full border-collapse">
+                  <thead><tr class="bg-emerald-600 text-white"><th class="px-2.5 py-1.5 text-left border border-emerald-600">Date</th><th class="px-2.5 py-1.5 text-right border border-emerald-600">Meals</th></tr></thead>
+                  <tbody>${mealRows}</tbody>
+                </table>
+              </div>
+              <div>
+                <div class="font-semibold text-indigo-700 mb-1">Bazar Entries (${bazars.length})</div>
+                <table class="w-full border-collapse">
+                  <thead><tr class="bg-indigo-600 text-white"><th class="px-2.5 py-1.5 text-left border border-indigo-600">Date</th><th class="px-2.5 py-1.5 text-left border border-indigo-600">Note</th><th class="px-2.5 py-1.5 text-right border border-indigo-600">Amount</th></tr></thead>
+                  <tbody>${bazarRows}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="text-xs">
+              <div class="font-semibold text-slate-800 mb-1">Paid &amp; Others Cost Credits (${paidCombined.length})</div>
+              <table class="w-full border-collapse">
+                <thead><tr class="bg-slate-800 text-white"><th class="px-2.5 py-1.5 text-left border border-slate-800">Date</th><th class="px-2.5 py-1.5 text-left border border-slate-800">Details</th><th class="px-2.5 py-1.5 text-right border border-slate-800">Amount</th></tr></thead>
+                <tbody>${paidRows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function openMemberStatementModal() {
+        document.getElementById('summaryExportMenu').classList.add('hidden');
+        const sel = document.getElementById('statementMemberSelect');
+        sel.innerHTML = (state.members || []).map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+        if (currentSession && currentSession.memberId && state.members.some(m => m.id === currentSession.memberId)) {
+          sel.value = currentSession.memberId;
+        }
+        renderMemberStatement();
+        document.getElementById('memberStatementModal').classList.remove('hidden');
+      }
+
+      function downloadMemberStatementPdf() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('PDF library still loading, please try again');
+          return;
+        }
+        const data = getMemberStatementData(document.getElementById('statementMemberSelect').value);
+        if (!data) return;
+        const { vData, metrics, row, meals, bazars, paidList, othersSubmitted } = data;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+        const monthLabel = vData.label || state.month || 'Current Cycle';
+
+        doc.setFontSize(18);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`${row.name} — Member Statement (${monthLabel})`, 40, 44);
+        doc.setFontSize(10);
+        doc.setTextColor(71, 85, 105);
+        doc.text(`Generated: ${todayStr}  |  Per Meal Cost: Tk ${metrics.perMealCost.toFixed(2)}  |  Total Due: ${formatDueText(row.totalDue)}`, 40, 62);
+
+        doc.autoTable({
+          startY: 78,
+          head: [['Item', 'Amount / Count']],
+          body: [
+            ['Total Meal', Number(row.totalMeal.toFixed(2))],
+            ['Total Bazar', `Tk ${Math.round(row.totalBazar)}`],
+            ['Total Meal Cost', `Tk ${Math.round(row.mealCost)}`],
+            ['Meal Due', formatDueText(row.mealDue)],
+            ['Shared Others', `Tk ${Math.round(row.othersShare)}`],
+            ['Home Rent', `Tk ${Math.round(row.rent)}`],
+            ['Total Paid (incl. Others)', `Tk ${Math.round(row.othersPaid)}`],
+            ['Others & Rent Due', formatDueText(row.othersDue)],
+            ['Final Total Due', formatDueText(row.totalDue)]
+          ],
+          theme: 'grid',
+          headStyles: { fillColor: [30, 41, 59] },
+          styles: { fontSize: 9, cellPadding: 5 }
+        });
+
+        let y = doc.lastAutoTable.finalY + 18;
+        doc.setFontSize(11);
+        doc.setTextColor(5, 150, 105);
+        doc.text(`Meal Entries (${meals.length})`, 40, y);
+        doc.autoTable({
+          startY: y + 6,
+          head: [['Date', 'Meal Count']],
+          body: meals.length ? meals.map(m => [m.date || '-', Number(Number(m.count || 0).toFixed(2))]) : [['-', 'No entries']],
+          theme: 'grid',
+          headStyles: { fillColor: [5, 150, 105] },
+          styles: { fontSize: 9, cellPadding: 4 }
+        });
+
+        y = doc.lastAutoTable.finalY + 18;
+        doc.setFontSize(11);
+        doc.setTextColor(79, 70, 229);
+        doc.text(`Bazar Entries (${bazars.length})`, 40, y);
+        doc.autoTable({
+          startY: y + 6,
+          head: [['Date', 'Note', 'Amount']],
+          body: bazars.length ? bazars.map(b => [b.date || '-', b.note || 'Bazar', `Tk ${Math.round(Number(b.amount || 0))}`]) : [['-', 'No entries', '-']],
+          theme: 'grid',
+          headStyles: { fillColor: [79, 70, 229] },
+          styles: { fontSize: 9, cellPadding: 4 }
+        });
+
+        const paidCombined = [
+          ...paidList.map(p => [p.date || '-', p.note || 'Paid Entry', `Tk ${Math.round(Number(p.amount || 0))}`]),
+          ...othersSubmitted.map(o => [o.date || '-', `Others: ${o.remark || 'Item'}`, `Tk ${Math.round(Number(o.amount || 0))}`])
+        ];
+        y = doc.lastAutoTable.finalY + 18;
+        doc.setFontSize(11);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`Paid & Others Cost Credits (${paidCombined.length})`, 40, y);
+        doc.autoTable({
+          startY: y + 6,
+          head: [['Date', 'Details', 'Amount']],
+          body: paidCombined.length ? paidCombined : [['-', 'No entries', '-']],
+          theme: 'grid',
+          headStyles: { fillColor: [30, 41, 59] },
+          styles: { fontSize: 9, cellPadding: 4 }
+        });
+
+        const safeName = row.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const safeMonth = monthLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        doc.save(`statement-${safeName}-${safeMonth}.pdf`);
+        showToast('Member statement PDF downloaded');
+      }
+
+      async function downloadMemberStatementPng() {
+        if (typeof window.html2canvas !== 'function') {
+          showToast('PNG library still loading, please try again');
+          return;
+        }
+        const el = document.getElementById('memberStatementCapture');
+        const data = getMemberStatementData(document.getElementById('statementMemberSelect').value);
+        if (!el || !data) return;
+        try {
+          const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff' });
+          const safeName = data.row.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const safeMonth = (data.vData.label || state.month || 'mess').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const link = document.createElement('a');
+          link.download = `statement-${safeName}-${safeMonth}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('Member statement PNG downloaded');
+        } catch (e) {
+          showToast('Could not generate statement PNG');
+        }
+      }
+
+      function copyMemberStatementText() {
+        const data = getMemberStatementData(document.getElementById('statementMemberSelect').value);
+        if (!data) return;
+        const { vData, metrics, row } = data;
+        const text = [
+          `${row.name} — Statement (${vData.label || state.month})`,
+          `Total Meal: ${Number(row.totalMeal.toFixed(2))} | Per Meal: Tk ${metrics.perMealCost.toFixed(2)}`,
+          `Bazar: Tk ${Math.round(row.totalBazar)} | Meal Cost: Tk ${Math.round(row.mealCost)} | Meal Due: ${formatDueText(row.mealDue)}`,
+          `Others Share: Tk ${Math.round(row.othersShare)} | Rent: Tk ${Math.round(row.rent)} | Paid: Tk ${Math.round(row.othersPaid)} | Others Due: ${formatDueText(row.othersDue)}`,
+          `Final Total Due: ${formatDueText(row.totalDue)}`
+        ].join('\n');
+        copyTextSafe(text, 'Member statement copied!');
       }
 
       document.getElementById('summaryExportMenuBtn').addEventListener('click', (e) => {
@@ -2284,7 +2697,17 @@
         downloadSummaryPdf();
       });
       document.getElementById('downloadPngBtn').addEventListener('click', downloadSummaryPng);
+      document.getElementById('copySummaryTextBtn').addEventListener('click', copySummaryText);
+      document.getElementById('openMemberStatementBtn').addEventListener('click', openMemberStatementModal);
+      document.getElementById('closeMemberStatementBtn').addEventListener('click', () => {
+        document.getElementById('memberStatementModal').classList.add('hidden');
+      });
+      document.getElementById('statementMemberSelect').addEventListener('change', renderMemberStatement);
+      document.getElementById('statementDownloadPdfBtn').addEventListener('click', downloadMemberStatementPdf);
+      document.getElementById('statementDownloadPngBtn').addEventListener('click', downloadMemberStatementPng);
+      document.getElementById('statementCopyTextBtn').addEventListener('click', copyMemberStatementText);
       document.getElementById('summaryPdfInlineBtn').addEventListener('click', downloadSummaryPdf);
+      // 9.1 v3 end
 
       // 9.1 end
 
@@ -2914,10 +3337,55 @@
 
       document.getElementById('syncNowBtn').addEventListener('click', () => pullFromCloud(true));
 
-      // Reset & Trash
+      // Reset & Trash (9.5 v2: Admin Password + 3-Step Confirm)
       const resetModal = document.getElementById('resetModal');
-      document.getElementById('openResetBtn').addEventListener('click', () => resetModal.classList.remove('hidden'));
-      document.getElementById('cancelResetBtn').addEventListener('click', () => resetModal.classList.add('hidden'));
+      function setResetStep(step) {
+        document.getElementById('resetStepBadge').textContent = `Step ${step}/3`;
+        document.getElementById('resetStep1').classList.toggle('hidden', step !== 1);
+        document.getElementById('resetStep2').classList.toggle('hidden', step !== 2);
+        document.getElementById('resetStep3').classList.toggle('hidden', step !== 3);
+        document.getElementById('resetErrorMsg').classList.add('hidden');
+      }
+      function verifyCurrentAdminPassword(entered) {
+        if (!entered) return false;
+        const slots = getAdminSlots();
+        const mine = slots.find(s =>
+          (currentSession && currentSession.memberId && s.memberId === currentSession.memberId) ||
+          (currentSession && currentSession.name && (() => {
+            const mem = state.members.find(m => m.id === s.memberId);
+            return mem && mem.name.toLowerCase() === currentSession.name.toLowerCase();
+          })())
+        );
+        if (mine) return entered === mine.password;
+        return slots.some(s => s.password === entered);
+      }
+      document.getElementById('openResetBtn').addEventListener('click', () => {
+        document.getElementById('cornerMenuDropdown').classList.add('hidden');
+        const label = getViewingData().label || state.month || 'Current Month';
+        document.getElementById('resetMonthName1').textContent = label;
+        document.getElementById('resetMonthName2').textContent = label;
+        document.getElementById('resetMonthName3').textContent = label;
+        document.getElementById('resetAdminPassword').value = '';
+        setResetStep(1);
+        resetModal.classList.remove('hidden');
+      });
+      document.getElementById('resetStep1NextBtn').addEventListener('click', () => {
+        const pwd = document.getElementById('resetAdminPassword').value.trim();
+        const errEl = document.getElementById('resetErrorMsg');
+        if (!verifyCurrentAdminPassword(pwd)) {
+          errEl.textContent = 'Incorrect admin password. Please try again.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        setResetStep(2);
+      });
+      document.getElementById('resetStep2NextBtn').addEventListener('click', () => {
+        setResetStep(3);
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        setResetStep(1);
+        resetModal.classList.add('hidden');
+      });
 
       function archiveCurrentToTrash() {
         pruneTrash();
@@ -2980,6 +3448,7 @@
 
       const trashModal = document.getElementById('trashModal');
       document.getElementById('openTrashBtn').addEventListener('click', () => {
+        document.getElementById('cornerMenuDropdown').classList.add('hidden');
         renderTrashList();
         trashModal.classList.remove('hidden');
       });
@@ -3236,6 +3705,7 @@
       // Manage Passwords Modal (Admin Only)
       const pinModal = document.getElementById('pinModal');
       document.getElementById('openPinModalBtn').addEventListener('click', () => {
+        document.getElementById('cornerMenuDropdown').classList.add('hidden');
         const slots = getAdminSlots();
         const opts = state.members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
         const a1Sel = document.getElementById('admin1MemberSelect');
