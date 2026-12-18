@@ -144,62 +144,84 @@
     <!-- 3.1 end -->
     <main class="max-w-6xl mx-auto px-2 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
       <!-- 3.2: Top KPI Cards -->
-      <section class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
-            <span>Whole Total Meal</span>
-            <i data-lucide="soup" class="w-4 h-4 text-emerald-600"></i>
+      <!-- 3.2 v3: Mess Overview Row/Column Table + Separate Logged-in Member Card -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 items-stretch">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 text-[10px] sm:text-xs uppercase tracking-wider border-b border-slate-200">
+                  <th class="py-2 px-3 sm:px-4 font-semibold">Metric</th>
+                  <th class="py-2 px-2 sm:px-4 font-semibold text-right">Value</th>
+                  <th class="py-2 px-3 sm:px-4 font-semibold text-right hidden sm:table-cell">Details</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="hover:bg-slate-50/70">
+                  <td class="py-2 px-3 sm:px-4 font-medium text-slate-700">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="soup" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                      <span>Whole Total Meal</span>
+                    </div>
+                  </td>
+                  <td id="kpiWholeMeal" class="py-2 px-2 sm:px-4 text-right font-bold text-slate-900">0</td>
+                  <td id="kpiMemberCount" class="py-2 px-3 sm:px-4 text-right text-xs text-slate-500 hidden sm:table-cell">0 members</td>
+                </tr>
+                <tr class="hover:bg-slate-50/70">
+                  <td class="py-2 px-3 sm:px-4 font-medium text-slate-700">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="shopping-basket" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                      <span>Whole Total Bazar</span>
+                    </div>
+                  </td>
+                  <td id="kpiWholeBazar" class="py-2 px-2 sm:px-4 text-right font-bold text-slate-900">৳0</td>
+                  <td class="py-2 px-3 sm:px-4 text-right text-xs text-slate-500 hidden sm:table-cell">Total meal deposit</td>
+                </tr>
+                <tr class="bg-emerald-50/70">
+                  <td class="py-2 px-3 sm:px-4 font-semibold text-emerald-800">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="calculator" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                      <span>Per Meal Cost</span>
+                    </div>
+                  </td>
+                  <td id="kpiMealRate" class="py-2 px-2 sm:px-4 text-right font-bold text-emerald-700">৳0.00</td>
+                  <td class="py-2 px-3 sm:px-4 text-right text-xs text-emerald-700/80 hidden sm:table-cell">Total Bazar ÷ Meal</td>
+                </tr>
+                <tr class="hover:bg-slate-50/70">
+                  <td class="py-2 px-3 sm:px-4 font-medium text-slate-700">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="receipt" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                      <span>Others + Rent</span>
+                    </div>
+                  </td>
+                  <td id="kpiTotalOthers" class="py-2 px-2 sm:px-4 text-right font-bold text-slate-900">৳0</td>
+                  <td class="py-2 px-3 sm:px-4 text-right text-xs text-slate-500 hidden sm:table-cell">Shared: <span id="kpiOthersPerPerson" class="font-semibold text-slate-700">৳0</span>/person</td>
+                </tr>
+                <tr class="hover:bg-slate-50/70">
+                  <td class="py-2 px-3 sm:px-4 font-medium text-slate-700">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="wallet" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                      <span>Total Mess Cost</span>
+                    </div>
+                  </td>
+                  <td id="kpiGrandTotal" class="py-2 px-2 sm:px-4 text-right font-bold text-slate-900">৳0</td>
+                  <td class="py-2 px-3 sm:px-4 text-right text-xs text-slate-500 hidden sm:table-cell">Bazar + Others + Rent</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div id="kpiWholeMeal" class="text-2xl font-bold text-slate-900">0</div>
-          <p id="kpiMemberCount" class="text-xs text-slate-500 mt-1">0 members</p>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
-            <span>Whole Total Bazar</span>
-            <i data-lucide="shopping-basket" class="w-4 h-4 text-amber-600"></i>
-          </div>
-          <div id="kpiWholeBazar" class="text-2xl font-bold text-slate-900">৳0</div>
-          <p class="text-xs text-slate-500 mt-1">Total meal deposit</p>
-        </div>
-
-        <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between text-emerald-800 text-xs font-semibold mb-1">
-            <span>Per Meal Cost</span>
-            <i data-lucide="calculator" class="w-4 h-4 text-emerald-600"></i>
-          </div>
-          <div id="kpiMealRate" class="text-2xl font-bold text-emerald-700">৳0.00</div>
-          <p class="text-xs text-emerald-700/80 mt-1">Total Bazar ÷ Meal</p>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
-            <span>Others + Rent</span>
-            <i data-lucide="receipt" class="w-4 h-4 text-indigo-600"></i>
-          </div>
-          <div id="kpiTotalOthers" class="text-2xl font-bold text-slate-900">৳0</div>
-          <p class="text-xs text-slate-500 mt-1">Shared: <span id="kpiOthersPerPerson" class="font-semibold text-slate-700">৳0</span>/person</p>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
-            <span>Total Mess Cost</span>
-            <i data-lucide="wallet" class="w-4 h-4 text-rose-600"></i>
-          </div>
-          <div id="kpiGrandTotal" class="text-2xl font-bold text-slate-900">৳0</div>
-          <p class="text-xs text-slate-500 mt-1">Bazar + Others + Rent</p>
         </div>
 
         <!-- 3.2 v2: Logged-in Member Summary Card -->
-        <div id="kpiMyCard" class="bg-indigo-50/60 rounded-2xl border border-indigo-200 p-3.5 sm:p-4 shadow-xs flex flex-col justify-between gap-2">
-          <div class="flex flex-wrap items-center justify-between gap-1">
+        <div id="kpiMyCard" class="bg-indigo-50/60 rounded-2xl border border-indigo-200 p-4 shadow-xs flex flex-col justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
               <i data-lucide="user-check" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-              <span id="kpiMyName" class="text-xs font-semibold text-indigo-900 truncate">My Summary</span>
+              <span id="kpiMyName" class="text-sm font-bold text-indigo-900 truncate">My Summary</span>
             </div>
             <span id="kpiMyBalance" class="shrink-0"></span>
           </div>
-          <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:text-xs">
+          <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
             <div class="flex items-center justify-between text-slate-600">
               <span>Meal:</span>
               <strong id="kpiMyMeal" class="text-slate-900">0</strong>
@@ -220,7 +242,7 @@
         </div>
         <!-- 3.2 v2 end -->
       </section>
-
+      <!-- 3.2 v3 end -->
       <!-- 3.2 end -->
       <!-- 3.3: Navigation Tabs -->
       <nav class="bg-white rounded-2xl border border-slate-200 p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Mess sections">
