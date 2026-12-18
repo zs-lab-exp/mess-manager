@@ -19,6 +19,9 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <!-- 1.1 v3: html2canvas for Summary PNG Export -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <!-- 1.1 v3 end -->
   <!-- 1.1 end -->
   <!-- 1.2: Custom CSS -->
   <style>
@@ -106,20 +109,33 @@
           </div>
         </div>
 
+        <!-- 3.1 v2: PDF/PNG Download Menu + 3-Line Corner Menu -->
         <div class="flex flex-wrap items-center gap-2">
           <span id="loggedInUserBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"></span>
-          <button id="openMyPasswordBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Change My Password">
-            <i data-lucide="lock" class="w-4 h-4 text-indigo-600"></i>
-            <span class="hidden sm:inline">My Password</span>
-          </button>
           <button id="openPinModalBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Passwords">
             <i data-lucide="key-round" class="w-4 h-4 text-emerald-600"></i>
             <span class="hidden sm:inline">Passwords</span>
           </button>
-          <button id="downloadPdfBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer shadow-xs">
-            <i data-lucide="file-down" class="w-4 h-4"></i>
-            <span>Summary PDF</span>
-          </button>
+
+          <!-- Summary Export Dropdown (PDF / PNG) -->
+          <div class="relative">
+            <button id="summaryExportMenuBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer shadow-xs">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Summary</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <div id="summaryExportMenu" class="hidden absolute right-0 mt-1.5 w-44 bg-white rounded-xl border border-slate-200 shadow-lg py-1 z-40">
+              <button id="downloadPdfBtn" type="button" class="w-full px-3 py-2 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i>
+                <span>Download PDF</span>
+              </button>
+              <button id="downloadPngBtn" type="button" class="w-full px-3 py-2 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="image" class="w-4 h-4 text-emerald-600"></i>
+                <span>Download PNG</span>
+              </button>
+            </div>
+          </div>
+
           <button id="syncNowBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Sync Now">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Sync</span>
@@ -133,11 +149,34 @@
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Reset</span>
           </button>
-          <button id="logoutBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 transition cursor-pointer" title="Logout">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Logout</span>
-          </button>
+
+          <!-- 3-Line Corner Menu (Members, My Password, Login History, Logout) -->
+          <div class="relative">
+            <button id="cornerMenuBtn" type="button" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Menu" aria-label="Open menu">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div id="cornerMenuDropdown" class="hidden absolute right-0 mt-1.5 w-48 bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 z-40">
+              <button id="menuMembersBtn" type="button" class="w-full px-3.5 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+                <span>Members</span>
+              </button>
+              <button id="openMyPasswordBtn" type="button" class="w-full px-3.5 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="lock" class="w-4 h-4 text-indigo-600"></i>
+                <span>My Password</span>
+              </button>
+              <button id="openLoginHistoryBtn" type="button" class="hidden w-full px-3.5 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="history" class="w-4 h-4 text-amber-600"></i>
+                <span>Login History</span>
+              </button>
+              <div class="my-1 border-t border-slate-100"></div>
+              <button id="logoutBtn" type="button" class="w-full px-3.5 py-2 text-left text-sm font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
         </div>
+        <!-- 3.1 v2 end -->
       </div>
     </header>
 
@@ -151,9 +190,9 @@
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr class="bg-slate-50 text-slate-500 text-[10px] sm:text-xs uppercase tracking-wider border-b border-slate-200">
-                  <th class="py-2 px-3 sm:px-4 font-semibold">Metric</th>
-                  <th class="py-2 px-2 sm:px-4 font-semibold text-right">Value</th>
-                  <th class="py-2 px-3 sm:px-4 font-semibold text-right hidden sm:table-cell">Details</th>
+                  <th class="py-2 px-3 sm:px-4 font-semibold">Overview</th>
+                  <th class="py-2 px-2 sm:px-4 font-semibold text-right">Amount</th>
+                  <th class="py-2 px-3 sm:px-4 font-semibold text-right hidden sm:table-cell">Note</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
@@ -261,10 +300,6 @@
         <button type="button" role="tab" aria-selected="false" data-tab="others" class="tab-btn flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
           <i data-lucide="layers" class="w-4 h-4"></i>
           <span>Others &amp; Rent</span>
-        </button>
-        <button type="button" role="tab" aria-selected="false" data-tab="members" class="tab-btn flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
-          <i data-lucide="users" class="w-4 h-4"></i>
-          <span>Members</span>
         </button>
       </nav>
 
@@ -837,6 +872,25 @@
   </div>
 
   <!-- 5.4 end -->
+  <!-- 5.6: Login History Modal (Admin Only) -->
+  <div id="loginHistoryModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="history" class="w-5 h-5 text-amber-600"></i>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Login History</h3>
+            <p class="text-xs text-slate-500">Recent member &amp; admin login records</p>
+          </div>
+        </div>
+        <button id="closeLoginHistoryBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="loginHistoryList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></div>
+    </div>
+  </div>
+  <!-- 5.6 end -->
   <!-- 5.5: Toast -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg transition-opacity"></div>
 
@@ -857,11 +911,13 @@
 
       const BAZAR_ITEMS = [
         { key: 'peyaj', label: 'পেঁয়াজ', defaultUnit: 'kg' },
-        { key: 'rosun', label: 'রসুন', defaultUnit: 'kg' },
+        { key: 'rosun', label: 'রসুন', defaultUnit: 'grm' },
         { key: 'ada', label: 'আদা', defaultUnit: 'grm' },
         { key: 'holud', label: 'হলুদ', defaultUnit: 'grm' },
         { key: 'morich', label: 'মরিচ', defaultUnit: 'grm' },
         { key: 'jira', label: 'জিরা', defaultUnit: 'grm' },
+        { key: 'murgir_moshla', label: 'মুরগির মসলা', defaultUnit: 'grm' },
+        { key: 'macher_moshla', label: 'মাছের মসলা', defaultUnit: 'grm' },
         { key: 'dal', label: 'ডাল', defaultUnit: 'kg' },
         { key: 'dim', label: 'ডিম', defaultUnit: 'pcs' },
         { key: 'chal', label: 'চাল', defaultUnit: 'kg' },
@@ -959,6 +1015,7 @@
           },
           othersActivity: [],
           paidEntries: [],
+          loginHistory: [],
           trash: [],
           updatedAt: 0
         };
@@ -1041,6 +1098,7 @@
         if (!Array.isArray(s.others.items)) s.others.items = [];
         if (!Array.isArray(s.othersActivity)) s.othersActivity = [];
         if (!Array.isArray(s.paidEntries)) s.paidEntries = [];
+        if (!Array.isArray(s.loginHistory)) s.loginHistory = [];
         const now = Date.now();
         s.trash = Array.isArray(s.trash)
           ? s.trash.filter(t => t && t.expiresAt && t.expiresAt > now)
@@ -1791,11 +1849,15 @@
         detailsList.innerHTML = details.length
           ? [...details].reverse().map(d => {
               const canManage = currentSession && (currentSession.role === 'admin' || currentSession.memberId === d.memberId);
-              const itemBadges = (d.items || []).map(it =>
-                `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs bg-slate-100 text-slate-700">${escapeHtml(it.name)}${it.remark ? ' (' + escapeHtml(it.remark) + ')' : ''}: ${it.qty ? it.qty + ' ' + escapeHtml(it.unit) + ' — ' : ''}${fmtMoney(it.price)}</span>`
-              ).join(' ');
+              const itemRows = (d.items || []).map(it => `
+                <tr class="hover:bg-slate-50/60">
+                  <td class="py-1.5 px-2.5 text-slate-800">${escapeHtml(it.name)}${it.remark ? ` <span class="text-[11px] text-slate-500">(${escapeHtml(it.remark)})</span>` : ''}</td>
+                  <td class="py-1.5 px-2 text-right text-slate-600 whitespace-nowrap">${it.qty ? `${it.qty} ${escapeHtml(it.unit)}` : '—'}</td>
+                  <td class="py-1.5 px-2.5 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtMoney(it.price)}</td>
+                </tr>
+              `).join('');
               return `
-                <div class="p-4 space-y-2 hover:bg-slate-50/70">
+                <div class="p-3 sm:p-4 space-y-2.5 hover:bg-slate-50/40">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="text-sm font-semibold text-slate-900">${escapeHtml(getMemberName(d.memberId))} <span class="text-xs font-normal text-slate-500">&bull; ${escapeHtml(d.date)}</span></div>
                     <div class="flex items-center gap-3">
@@ -1804,7 +1866,18 @@
                       ${canManage ? `<button type="button" data-del-bazar-detail="${escapeHtml(d.id)}" class="text-xs font-medium text-rose-600 hover:text-rose-800 cursor-pointer">Delete</button>` : ''}
                     </div>
                   </div>
-                  <div class="flex flex-wrap gap-1.5">${itemBadges}</div>
+                  <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                    <table class="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-[10px] uppercase tracking-wider border-b border-slate-200">
+                          <th class="py-1.5 px-2.5 font-semibold">Item</th>
+                          <th class="py-1.5 px-2 font-semibold text-right">Qty</th>
+                          <th class="py-1.5 px-2.5 font-semibold text-right">Price</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">${itemRows}</tbody>
+                    </table>
+                  </div>
                 </div>
               `;
             }).join('')
@@ -1843,16 +1916,20 @@
         }
 
         const othersFilterEl = document.getElementById('othersFilterMember');
-        const prevOthersFilter = othersFilterEl.value || 'all';
-        othersFilterEl.innerHTML = '<option value="all">All Members</option>' + state.members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
-        if (prevOthersFilter === 'all' || state.members.some(m => m.id === prevOthersFilter)) {
+        const prevOthersFilter = othersFilterEl.value;
+        othersFilterEl.innerHTML = state.members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+        if (prevOthersFilter && state.members.some(m => m.id === prevOthersFilter)) {
           othersFilterEl.value = prevOthersFilter;
+        } else if (currentSession && currentSession.memberId && state.members.some(m => m.id === currentSession.memberId)) {
+          othersFilterEl.value = currentSession.memberId;
+        }
+        const othersOwnerLabelSync = document.getElementById('othersEntryOwnerLabel');
+        if (othersOwnerLabelSync && othersFilterEl.value) {
+          othersOwnerLabelSync.textContent = getMemberName(othersFilterEl.value);
         }
 
         const otherItemsBody = document.getElementById('otherItemsBody');
-        const allOItems = vData.others.items || [];
-        const activeOFilter = othersFilterEl.value || 'all';
-        const oItems = activeOFilter === 'all' ? allOItems : allOItems.filter(it => it.memberId === activeOFilter);
+        const oItems = vData.others.items || [];
         otherItemsBody.innerHTML = oItems.length
           ? [...oItems].reverse().map(it => {
               const canManage = currentSession && (currentSession.role === 'admin' || (it.memberId && currentSession.memberId === it.memberId));
@@ -2008,10 +2085,11 @@
           ownerLabel.textContent = currentSession.name;
         }
         const othersOwnerLabel = document.getElementById('othersEntryOwnerLabel');
-        if (othersOwnerLabel && currentSession) {
-          othersOwnerLabel.textContent = currentSession.name;
+        const othersBySel = document.getElementById('othersFilterMember');
+        if (othersOwnerLabel) {
+          othersOwnerLabel.textContent = (othersBySel && othersBySel.value) ? getMemberName(othersBySel.value) : (currentSession ? currentSession.name : 'your name');
         }
-        ['openPinModalBtn', 'openTrashBtn', 'openResetBtn', 'quickAddMemberForm', 'addMealForm', 'addPaidEntryForm', 'addMemberForm', 'applyBulkRentBtn', 'adminBazarByMemberCard', 'addNewMonthWrap', 'tabBtnMeals'].forEach(id => {
+        ['openPinModalBtn', 'openLoginHistoryBtn', 'openTrashBtn', 'openResetBtn', 'quickAddMemberForm', 'addMealForm', 'addPaidEntryForm', 'addMemberForm', 'applyBulkRentBtn', 'adminBazarByMemberCard', 'addNewMonthWrap', 'tabBtnMeals'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle('hidden', !isAdmin);
         });
@@ -2143,12 +2221,92 @@
         showToast('Summary PDF downloaded');
       }
 
-      document.getElementById('downloadPdfBtn').addEventListener('click', downloadSummaryPdf);
+      async function downloadSummaryPng() {
+        const exportMenu = document.getElementById('summaryExportMenu');
+        if (exportMenu) exportMenu.classList.add('hidden');
+        if (typeof window.html2canvas !== 'function') {
+          showToast('PNG library still loading, please try again');
+          return;
+        }
+        // Switch to summary tab temporarily if hidden
+        const summaryTab = document.getElementById('tab-summary');
+        const wasHidden = summaryTab.classList.contains('hidden');
+        if (wasHidden) summaryTab.classList.remove('hidden');
+
+        const vData = getViewingData();
+        const kpiSection = document.querySelector('main > section');
+        const wrapper = document.createElement('div');
+        wrapper.style.position = 'fixed';
+        wrapper.style.left = '-9999px';
+        wrapper.style.top = '0';
+        wrapper.style.width = '900px';
+        wrapper.style.background = '#f8fafc';
+        wrapper.style.padding = '24px';
+        wrapper.style.fontFamily = 'Inter, sans-serif';
+
+        const header = document.createElement('div');
+        header.style.marginBottom = '16px';
+        header.innerHTML = `<div style="font-size:20px;font-weight:700;color:#0f172a;">MessManager Summary — ${escapeHtml(vData.label || state.month)}</div><div style="font-size:12px;color:#64748b;margin-top:2px;">Generated: ${todayStr}</div>`;
+        wrapper.appendChild(header);
+        if (kpiSection) wrapper.appendChild(kpiSection.cloneNode(true));
+        summaryTab.querySelectorAll('.bg-white.rounded-2xl.border.overflow-hidden').forEach(card => {
+          const clone = card.cloneNode(true);
+          clone.style.marginTop = '16px';
+          const inlineBtn = clone.querySelector('#summaryPdfInlineBtn');
+          if (inlineBtn) inlineBtn.remove();
+          wrapper.appendChild(clone);
+        });
+        document.body.appendChild(wrapper);
+
+        try {
+          const canvas = await window.html2canvas(wrapper, { scale: 2, backgroundColor: '#f8fafc' });
+          const safeMonth = (vData.label || state.month || 'mess').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const link = document.createElement('a');
+          link.download = `mess-summary-${safeMonth}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('Summary PNG downloaded');
+        } catch (err) {
+          showToast('Could not generate PNG');
+        } finally {
+          document.body.removeChild(wrapper);
+          if (wasHidden) summaryTab.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('summaryExportMenuBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('cornerMenuDropdown').classList.add('hidden');
+        document.getElementById('summaryExportMenu').classList.toggle('hidden');
+      });
+      document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+        document.getElementById('summaryExportMenu').classList.add('hidden');
+        downloadSummaryPdf();
+      });
+      document.getElementById('downloadPngBtn').addEventListener('click', downloadSummaryPng);
       document.getElementById('summaryPdfInlineBtn').addEventListener('click', downloadSummaryPdf);
 
       // 9.1 end
 
       // 9.2: Tabs, Month & Member Handlers
+      // 9.2 v2: Corner 3-Line Menu & Members Button
+      document.getElementById('cornerMenuBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('summaryExportMenu').classList.add('hidden');
+        document.getElementById('cornerMenuDropdown').classList.toggle('hidden');
+      });
+      document.getElementById('menuMembersBtn').addEventListener('click', () => {
+        document.getElementById('cornerMenuDropdown').classList.add('hidden');
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-members').classList.remove('hidden');
+      });
+      document.addEventListener('click', () => {
+        document.getElementById('cornerMenuDropdown').classList.add('hidden');
+        document.getElementById('summaryExportMenu').classList.add('hidden');
+      });
+      // 9.2 v2 end
+
       // Tab Navigation
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2477,16 +2635,17 @@
           return;
         }
 
+        const selectedMemberId = document.getElementById('othersFilterMember').value || currentSession.memberId;
         target.others.items.push({
           id: uid('ot'),
-          memberId: currentSession.memberId,
+          memberId: selectedMemberId,
           date,
           amount,
           remark
         });
         resetOtherItemForm();
         commitState();
-        showToast(`Added ৳${amount} (${remark}) & credited to ${currentSession.name}'s Paid`);
+        showToast(`Added ৳${amount} (${remark}) & credited to ${getMemberName(selectedMemberId)}'s Paid`);
       });
 
       document.getElementById('addPaidEntryForm').addEventListener('submit', (e) => {
@@ -2892,6 +3051,42 @@
         return m ? m.id : (state.members[0] ? state.members[0].id : '');
       }
 
+      function recordLoginEvent(name, role) {
+        if (!Array.isArray(state.loginHistory)) state.loginHistory = [];
+        const time = new Date().toLocaleString('en-GB', {
+          year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+        state.loginHistory.push({ id: uid('lh'), name, role, time });
+        if (state.loginHistory.length > 100) {
+          state.loginHistory = state.loginHistory.slice(-100);
+        }
+        state.updatedAt = Date.now();
+        hasSavedLocal = true;
+        saveLocal();
+        if (getFirebaseEndpoint()) pushToCloud();
+      }
+
+      document.getElementById('openLoginHistoryBtn').addEventListener('click', () => {
+        document.getElementById('cornerMenuDropdown').classList.add('hidden');
+        const list = state.loginHistory || [];
+        const el = document.getElementById('loginHistoryList');
+        el.innerHTML = list.length
+          ? [...list].reverse().map(item => `
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm hover:bg-slate-50">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded font-semibold text-[10px] uppercase ${item.role === 'admin' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${escapeHtml(item.role)}</span>
+                  <span class="font-semibold text-slate-900">${escapeHtml(item.name)}</span>
+                </div>
+                <span class="text-xs text-slate-500">${escapeHtml(item.time)}</span>
+              </div>
+            `).join('')
+          : '<div class="py-8 text-center text-sm text-slate-400">No login records yet.</div>';
+        document.getElementById('loginHistoryModal').classList.remove('hidden');
+      });
+      document.getElementById('closeLoginHistoryBtn').addEventListener('click', () => {
+        document.getElementById('loginHistoryModal').classList.add('hidden');
+      });
+
       function getAdminSlots() {
         if (Array.isArray(state.adminConfig) && state.adminConfig.length >= 2) {
           return state.adminConfig.slice(0, 2);
@@ -2915,11 +3110,13 @@
             const matchedMem = state.members.find(m => m.id === slot.memberId) || state.members[0];
             errEl.classList.add('hidden');
             document.getElementById('loginPinInput').value = '';
+            const admName = matchedMem ? matchedMem.name : 'Admin';
+            recordLoginEvent(admName, 'admin');
             saveSession({
               role: 'admin',
               adminSlotIndex: i,
               memberId: matchedMem ? matchedMem.id : slot.memberId,
-              name: matchedMem ? matchedMem.name : 'Admin'
+              name: admName
             });
             updateAuthView();
             renderAll();
@@ -2931,6 +3128,7 @@
         if (matchedMember) {
           errEl.classList.add('hidden');
           document.getElementById('loginPinInput').value = '';
+          recordLoginEvent(matchedMember.name, 'member');
           saveSession({ role: 'member', memberId: matchedMember.id, name: matchedMember.name });
           updateAuthView();
           renderAll();
@@ -2942,6 +3140,7 @@
       });
 
       document.getElementById('logoutBtn').addEventListener('click', () => {
+        document.getElementById('cornerMenuDropdown').classList.add('hidden');
         saveSession(null);
         updateAuthView();
       });
@@ -2953,6 +3152,7 @@
       const myPasswordModal = document.getElementById('myPasswordModal');
       const myPwErrEl = document.getElementById('myPasswordErrorMsg');
       document.getElementById('openMyPasswordBtn').addEventListener('click', () => {
+        document.getElementById('cornerMenuDropdown').classList.add('hidden');
         if (!currentSession) return;
         document.getElementById('myPasswordUserLabel').textContent =
           (currentSession.role === 'admin' ? 'Admin: ' : 'Member: ') + currentSession.name;
