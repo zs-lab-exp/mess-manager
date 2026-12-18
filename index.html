@@ -2447,21 +2447,38 @@
         }
       }
 
+      // 9.1 v4: Updated Copy Summary Text Format
       function copySummaryText() {
         const exportMenu = document.getElementById('summaryExportMenu');
         if (exportMenu) exportMenu.classList.add('hidden');
         const vData = getViewingData();
         const metrics = computeMetrics();
+        const othersParts = [];
+        if (Number(vData.others.bua) > 0) othersParts.push(`bua: ${Math.round(vData.others.bua)}`);
+        if (Number(vData.others.wifi) > 0) othersParts.push(`wifi: ${Math.round(vData.others.wifi)}`);
+        if (Number(vData.others.service) > 0) othersParts.push(`service charge: ${Math.round(vData.others.service)}`);
+        (vData.others.items || []).forEach(it => {
+          othersParts.push(`${it.remark}: ${Math.round(it.amount)}`);
+        });
+        const othersLine = othersParts.length
+          ? `others: ${othersParts.join(' + ')} = total ${Math.round(metrics.totalSharedOthers)} tk`
+          : `others: total ${Math.round(metrics.totalSharedOthers)} tk`;
+        const perPersonOthers = metrics.rows.length ? Math.round(metrics.totalSharedOthers / metrics.rows.length) : 0;
+
         const lines = [
           `MessManager Summary — ${vData.label || state.month}`,
           `Updated: ${todayStr}`,
-          `Whole Meal: ${Number(metrics.wholeTotalMeal.toFixed(2))} | Bazar: Tk ${Math.round(metrics.wholeTotalBazar)} | Per Meal: Tk ${metrics.perMealCost.toFixed(2)}`,
-          `Shared Others: Tk ${Math.round(metrics.totalSharedOthers)} | Rent: Tk ${Math.round(metrics.totalRent)} | Total Cost: Tk ${Math.round(metrics.grandTotal)}`,
+          `Total Meal: ${Number(metrics.wholeTotalMeal.toFixed(2))}`,
+          `Total Bazar: Tk ${Math.round(metrics.wholeTotalBazar)}`,
+          `Per Meal: Tk ${metrics.perMealCost.toFixed(2)}`,
+          othersLine,
+          `others per person: ${perPersonOthers} tk`,
           ``,
           `Final Settlement (Given / Taken):`
         ];
-        metrics.rows.forEach(r => {
-          lines.push(`• ${r.name}: ${formatDueText(r.totalDue)} (Meal: ${Number(r.totalMeal.toFixed(2))}, Bazar: Tk ${Math.round(r.totalBazar)}, Rent: Tk ${Math.round(r.rent)}, Others: Tk ${Math.round(r.othersShare)}, Paid: Tk ${Math.round(r.othersPaid)})`);
+        metrics.rows.forEach((r, idx) => {
+          lines.push(`- ${r.name}: ${formatDueText(r.totalDue)} (Meal: ${Number(r.totalMeal.toFixed(2))}, Bazar: Tk ${Math.round(r.totalBazar)}, Rent: Tk ${Math.round(r.rent)}, Others: Tk ${Math.round(r.othersShare)}, Paid: Tk ${Math.round(r.othersPaid)})`);
+          if (idx < metrics.rows.length - 1) lines.push('');
         });
         copyTextSafe(lines.join('\n'), 'Summary text copied!');
       }
@@ -2673,15 +2690,22 @@
         }
       }
 
+      // 9.1 v4: Updated Individual Member Statement Copy Text Format
       function copyMemberStatementText() {
         const data = getMemberStatementData(document.getElementById('statementMemberSelect').value);
         if (!data) return;
         const { vData, metrics, row } = data;
         const text = [
           `${row.name} — Statement (${vData.label || state.month})`,
-          `Total Meal: ${Number(row.totalMeal.toFixed(2))} | Per Meal: Tk ${metrics.perMealCost.toFixed(2)}`,
-          `Bazar: Tk ${Math.round(row.totalBazar)} | Meal Cost: Tk ${Math.round(row.mealCost)} | Meal Due: ${formatDueText(row.mealDue)}`,
-          `Others Share: Tk ${Math.round(row.othersShare)} | Rent: Tk ${Math.round(row.rent)} | Paid: Tk ${Math.round(row.othersPaid)} | Others Due: ${formatDueText(row.othersDue)}`,
+          `Total Meal: ${Number(row.totalMeal.toFixed(2))}`,
+          `Per Meal: Tk ${metrics.perMealCost.toFixed(2)}`,
+          `Bazar: Tk ${Math.round(row.totalBazar)}`,
+          `Meal Cost: Tk ${Math.round(row.mealCost)}`,
+          `Meal Due: ${formatDueText(row.mealDue)}`,
+          `Others Share: Tk ${Math.round(row.othersShare)}`,
+          `Rent: Tk ${Math.round(row.rent)}`,
+          `Paid: Tk ${Math.round(row.othersPaid)}`,
+          `Others Due: ${formatDueText(row.othersDue)}`,
           `Final Total Due: ${formatDueText(row.totalDue)}`
         ].join('\n');
         copyTextSafe(text, 'Member statement copied!');
