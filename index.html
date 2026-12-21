@@ -216,71 +216,65 @@
       <!-- 3.2: Top KPI Cards -->
       <!-- 3.2 v3: Mess Overview Row/Column Table + Separate Logged-in Member Card -->
       <section class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 items-stretch">
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr class="bg-slate-50 text-slate-500 text-[10px] sm:text-xs uppercase tracking-wider border-b border-slate-200">
-                  <th class="py-2 px-3 sm:px-4 font-semibold">Overview</th>
-                  <th class="py-2 px-2 sm:px-4 font-semibold text-right">Amount</th>
-                  <th class="py-2 px-3 sm:px-4 font-semibold text-right hidden sm:table-cell">Note</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr class="hover:bg-slate-50/70">
-                  <td class="py-2 px-3 sm:px-4 font-medium text-slate-700">
-                    <div class="flex items-center gap-2">
-                      <i data-lucide="soup" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                      <span>Whole Total Meal</span>
-                    </div>
-                  </td>
-                  <td id="kpiWholeMeal" class="py-2 px-2 sm:px-4 text-right font-bold text-slate-900">0</td>
-                  <td id="kpiMemberCount" class="py-2 px-3 sm:px-4 text-right text-xs text-slate-500 hidden sm:table-cell">0 members</td>
-                </tr>
-                <tr class="hover:bg-slate-50/70">
-                  <td class="py-2 px-3 sm:px-4 font-medium text-slate-700">
-                    <div class="flex items-center gap-2">
-                      <i data-lucide="shopping-basket" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                      <span>Whole Total Bazar</span>
-                    </div>
-                  </td>
-                  <td id="kpiWholeBazar" class="py-2 px-2 sm:px-4 text-right font-bold text-slate-900">৳0</td>
-                  <td class="py-2 px-3 sm:px-4 text-right text-xs text-slate-500 hidden sm:table-cell">Total meal deposit</td>
-                </tr>
-                <tr class="bg-emerald-50/70">
-                  <td class="py-2 px-3 sm:px-4 font-semibold text-emerald-800">
-                    <div class="flex items-center gap-2">
-                      <i data-lucide="calculator" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                      <span>Per Meal Cost</span>
-                    </div>
-                  </td>
-                  <td id="kpiMealRate" class="py-2 px-2 sm:px-4 text-right font-bold text-emerald-700">৳0.00</td>
-                  <td class="py-2 px-3 sm:px-4 text-right text-xs text-emerald-700/80 hidden sm:table-cell">Total Bazar ÷ Meal</td>
-                </tr>
-                <tr class="hover:bg-slate-50/70">
-                  <td class="py-2 px-3 sm:px-4 font-medium text-slate-700">
-                    <div class="flex items-center gap-2">
-                      <i data-lucide="receipt" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-                      <span>Others + Rent</span>
-                    </div>
-                  </td>
-                  <td id="kpiTotalOthers" class="py-2 px-2 sm:px-4 text-right font-bold text-slate-900">৳0</td>
-                  <td class="py-2 px-3 sm:px-4 text-right text-xs text-slate-500 hidden sm:table-cell">Shared: <span id="kpiOthersPerPerson" class="font-semibold text-slate-700">৳0</span>/person</td>
-                </tr>
-                <tr class="hover:bg-slate-50/70">
-                  <td class="py-2 px-3 sm:px-4 font-medium text-slate-700">
-                    <div class="flex items-center gap-2">
-                      <i data-lucide="wallet" class="w-4 h-4 text-rose-600 shrink-0"></i>
-                      <span>Total Mess Cost</span>
-                    </div>
-                  </td>
-                  <td id="kpiGrandTotal" class="py-2 px-2 sm:px-4 text-right font-bold text-slate-900">৳0</td>
-                  <td class="py-2 px-3 sm:px-4 text-right text-xs text-slate-500 hidden sm:table-cell">Bazar + Others + Rent</td>
-                </tr>
-              </tbody>
-            </table>
+        <!-- 3.2 v4: 3 Rows x 2 Columns Mess Overview -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+          <!-- Left Column: Total Meal, Total Bazar, Per Meal Cost -->
+          <div class="divide-y divide-slate-100">
+            <div class="py-3 px-4 flex items-center justify-between gap-2 hover:bg-slate-50/70">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700">
+                <i data-lucide="soup" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <div>
+                  <div>Total Meal</div>
+                  <div id="kpiMemberCount" class="text-[10px] text-slate-400 font-normal">0 members</div>
+                </div>
+              </div>
+              <span id="kpiWholeMeal" class="text-sm sm:text-base font-bold text-slate-900">0</span>
+            </div>
+            <div class="py-3 px-4 flex items-center justify-between gap-2 hover:bg-slate-50/70">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700">
+                <i data-lucide="shopping-basket" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span>Total Bazar</span>
+              </div>
+              <span id="kpiWholeBazar" class="text-sm sm:text-base font-bold text-slate-900">৳0</span>
+            </div>
+            <div class="py-3 px-4 flex items-center justify-between gap-2 bg-emerald-50/70">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-800">
+                <i data-lucide="calculator" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>Per Meal Cost</span>
+              </div>
+              <span id="kpiMealRate" class="text-sm sm:text-base font-bold text-emerald-700">৳0.00</span>
+            </div>
+          </div>
+
+          <!-- Right Column: Rent, Others, Total Mess Cost -->
+          <div class="divide-y divide-slate-100">
+            <div class="py-3 px-4 flex items-center justify-between gap-2 hover:bg-slate-50/70">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700">
+                <i data-lucide="home" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                <span>Rent</span>
+              </div>
+              <span id="kpiTotalRent" class="text-sm sm:text-base font-bold text-slate-900">৳0</span>
+            </div>
+            <div class="py-3 px-4 flex items-center justify-between gap-2 hover:bg-slate-50/70">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700">
+                <i data-lucide="receipt" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                <div>
+                  <div>Others</div>
+                  <div class="text-[10px] text-slate-400 font-normal">Shared: <span id="kpiOthersPerPerson" class="font-medium text-slate-600">৳0</span>/person</div>
+                </div>
+              </div>
+              <span id="kpiTotalOthers" class="text-sm sm:text-base font-bold text-slate-900">৳0</span>
+            </div>
+            <div class="py-3 px-4 flex items-center justify-between gap-2 bg-rose-50/40">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-800">
+                <i data-lucide="wallet" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                <span>Total Mess Cost</span>
+              </div>
+              <span id="kpiGrandTotal" class="text-sm sm:text-base font-bold text-slate-900">৳0</span>
+            </div>
           </div>
         </div>
+        <!-- 3.2 v4 end -->
 
         <!-- 3.2 v2: Logged-in Member Summary Card -->
         <div id="kpiMyCard" class="bg-indigo-50/60 rounded-2xl border border-indigo-200 p-4 shadow-xs flex flex-col justify-between gap-3">
@@ -729,7 +723,7 @@
             </div>
             <div>
               <label for="paidEntryAmount" class="block text-xs font-medium text-slate-700 mb-1">Amount (৳)</label>
-              <input id="paidEntryAmount" type="number" min="1" step="1" placeholder="e.g. 2000" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+              <input id="paidEntryAmount" type="number" step="1" placeholder="e.g. 2000 or -500" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
             </div>
             <div>
               <label for="paidEntryDate" class="block text-xs font-medium text-slate-700 mb-1">Date</label>
@@ -1148,6 +1142,7 @@
       let currentSession = null;
       let editingBazarDetailId = null;
       let editingOtherItemId = null;
+      let editingMemberId = null;
       let viewingMonthKey = null; // { role: 'admin' | 'member', memberId: string, name: string }
       let syncConfig = { firebaseUrl: DEFAULT_FIREBASE_URL, roomCode: 'mess-main' };
       let hasSavedLocal = false;
@@ -1175,7 +1170,8 @@
           password: m.password || ((m.name || 'Member') + '1234'),
           rent: Number(m.rent) || 0,
           prevDue: Number(m.prevDue) || 0,
-          othersPaid: Number(m.othersPaid) || 0
+          othersPaid: Number(m.othersPaid) || 0,
+          nameHistory: Array.isArray(m.nameHistory) ? m.nameHistory : []
         }));
         if (!s.adminAuth || !s.adminAuth.bayzid || !s.adminAuth.zitu) {
           s.adminAuth = { bayzid: 'bayzid0099', zitu: 'zitu0099' };
@@ -1782,7 +1778,8 @@
         document.getElementById('kpiMemberCount').textContent = `${metrics.memberCount} member${metrics.memberCount === 1 ? '' : 's'}`;
         document.getElementById('kpiWholeBazar').textContent = fmtMoney(metrics.wholeTotalBazar);
         document.getElementById('kpiMealRate').textContent = fmtMoney(metrics.perMealCost.toFixed(2));
-        document.getElementById('kpiTotalOthers').textContent = fmtMoney(metrics.totalOthersAndRent);
+        document.getElementById('kpiTotalRent').textContent = fmtMoney(metrics.totalRent);
+        document.getElementById('kpiTotalOthers').textContent = fmtMoney(metrics.totalSharedOthers);
         document.getElementById('kpiOthersPerPerson').textContent = fmtMoney(metrics.othersPerPerson.toFixed(0));
         document.getElementById('kpiGrandTotal').textContent = fmtMoney(metrics.grandTotal);
         document.getElementById('othersTabTotal').textContent = fmtMoney(metrics.totalSharedOthers);
@@ -2077,8 +2074,11 @@
           if (totalNotifs === 0) {
             notifListEl.innerHTML = '<div class="py-8 px-4 text-center text-xs text-slate-400">No pending notifications.</div>';
           } else {
-            const renderNotifItemsTable = (items) => {
+            const renderNotifItemsTable = (items, totalAmt) => {
               if (!Array.isArray(items) || !items.length) return '';
+              const computedTotal = (typeof totalAmt === 'number')
+                ? totalAmt
+                : items.reduce((s, it) => s + (Number(it.price) || 0), 0);
               const rows = items.map(it => `
                 <tr>
                   <td class="py-1 px-2 text-slate-800">${escapeHtml(it.name)}${it.remark ? ` <span class="text-[10px] text-slate-500">(${escapeHtml(it.remark)})</span>` : ''}</td>
@@ -2097,6 +2097,12 @@
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">${rows}</tbody>
+                    <tfoot>
+                      <tr class="bg-slate-50 border-t border-slate-200 font-bold text-slate-900">
+                        <td colspan="2" class="py-1.5 px-2 text-right">Total:</td>
+                        <td class="py-1.5 px-2 text-right text-emerald-700 whitespace-nowrap">${fmtMoney(computedTotal)}</td>
+                      </tr>
+                    </tfoot>
                   </table>
                 </div>
               `;
@@ -2109,7 +2115,7 @@
                     <span class="text-xs font-bold text-rose-700">${fmtMoney(pb.totalAmount)}</span>
                   </div>
                   <strong>${escapeHtml(pb.submittedByName || getMemberName(pb.submittedById))}</strong> added bazar on your name (${escapeHtml(pb.date)}).
-                  ${renderNotifItemsTable(pb.items)}
+                  ${renderNotifItemsTable(pb.items, pb.totalAmount)}
                 </div>
                 <div class="flex items-center gap-2">
                   <button type="button" data-approve-pending="${escapeHtml(pb.id)}" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Approve</button>
@@ -2126,7 +2132,7 @@
                   </div>
                   <button type="button" data-delete-pending="${escapeHtml(pb.id)}" class="shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 cursor-pointer">Delete</button>
                 </div>
-                ${renderNotifItemsTable(pb.items)}
+                ${renderNotifItemsTable(pb.items, pb.totalAmount)}
               </div>
             `).join('');
             notifListEl.innerHTML = incomingHtml + outgoingHtml;
@@ -2348,21 +2354,44 @@
             }).join('')
           : '<div class="py-6 text-center text-xs sm:text-sm text-slate-400">No paid details recorded yet.</div>';
 
-        // Members List
+        // Members List (8.3 v7: Editable Name + Previous Name History)
         document.getElementById('membersTabCount').textContent = `${state.members.length} members`;
         const membersList = document.getElementById('membersList');
         membersList.innerHTML = state.members.length
-          ? state.members.map(m => `
-              <li class="py-3 px-4 flex items-center justify-between hover:bg-slate-50/70">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center">
-                    ${escapeHtml(m.name.slice(0, 2).toUpperCase())}
+          ? state.members.map(m => {
+              const hist = Array.isArray(m.nameHistory) && m.nameHistory.length
+                ? `<span class="text-xs text-slate-400 font-normal ml-1.5">(prev: ${escapeHtml(m.nameHistory.join(', '))})</span>`
+                : '';
+              if (editingMemberId === m.id) {
+                return `
+                  <li class="py-3 px-4 flex flex-wrap items-center justify-between gap-2 bg-indigo-50/40">
+                    <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+                      <input type="text" id="editMemberNameInput" value="${escapeHtml(m.name)}" class="flex-1 px-2.5 py-1.5 text-sm bg-white border border-indigo-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" data-save-member="${escapeHtml(m.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Save</button>
+                      <button type="button" data-cancel-member="${escapeHtml(m.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer">Cancel</button>
+                    </div>
+                  </li>
+                `;
+              }
+              return `
+                <li class="py-3 px-4 flex items-center justify-between gap-2 hover:bg-slate-50/70">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">
+                      ${escapeHtml(m.name.slice(0, 2).toUpperCase())}
+                    </div>
+                    <div class="truncate">
+                      <span class="font-medium text-sm text-slate-900">${escapeHtml(m.name)}</span>${hist}
+                    </div>
                   </div>
-                  <span class="font-medium text-sm text-slate-900">${escapeHtml(m.name)}</span>
-                </div>
-                <button type="button" data-del-member="${escapeHtml(m.id)}" class="text-xs font-medium text-rose-600 hover:text-rose-800 cursor-pointer">Remove</button>
-              </li>
-            `).join('')
+                  <div class="flex items-center gap-3 shrink-0">
+                    <button type="button" data-edit-member="${escapeHtml(m.id)}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer">Edit</button>
+                    <button type="button" data-del-member="${escapeHtml(m.id)}" class="text-xs font-medium text-rose-600 hover:text-rose-800 cursor-pointer">Remove</button>
+                  </div>
+                </li>
+              `;
+            }).join('')
           : '<li class="py-6 text-center text-slate-400 text-sm">No members added yet.</li>';
 
         applyRolePermissions();
@@ -2410,7 +2439,7 @@
         if (false) document.querySelectorAll('').forEach(el => {
           el.disabled = !isAdmin;
         });
-        document.querySelectorAll('[data-del-meal], [data-del-bazar], [data-del-member]').forEach(el => {
+        document.querySelectorAll('[data-del-meal], [data-del-bazar], [data-del-member], [data-edit-member]').forEach(el => {
           el.classList.toggle('hidden', !isAdmin);
         });
       }
@@ -3391,8 +3420,8 @@
         const amount = parseFloat(document.getElementById('paidEntryAmount').value) || 0;
         const date = document.getElementById('paidEntryDate').value || todayStr;
         const note = document.getElementById('paidEntryNote').value.trim();
-        if (!memberId || amount <= 0) {
-          showToast('Select member and enter amount');
+        if (!memberId || amount === 0) {
+          showToast('Select member and enter a non-zero amount');
           return;
         }
         const entryMonthKey = /^\d{4}-\d{2}/.test(date) ? date.slice(0, 7) : null;
@@ -3703,6 +3732,43 @@
           commitState();
           renderTrashList();
           showToast('Deleted permanently');
+          return;
+        }
+        const editMemberId = e.target.getAttribute('data-edit-member');
+        if (editMemberId) {
+          editingMemberId = editMemberId;
+          renderAll();
+          const inp = document.getElementById('editMemberNameInput');
+          if (inp) { inp.focus(); inp.select(); }
+          return;
+        }
+        const cancelMemberId = e.target.getAttribute('data-cancel-member');
+        if (cancelMemberId) {
+          editingMemberId = null;
+          renderAll();
+          return;
+        }
+        const saveMemberId = e.target.getAttribute('data-save-member');
+        if (saveMemberId) {
+          const inp = document.getElementById('editMemberNameInput');
+          const newName = inp ? inp.value.trim() : '';
+          if (!newName) { showToast('Name cannot be empty'); return; }
+          const mem = state.members.find(x => x.id === saveMemberId);
+          if (mem && newName !== mem.name) {
+            if (!Array.isArray(mem.nameHistory)) mem.nameHistory = [];
+            mem.nameHistory.push(mem.name);
+            mem.name = newName;
+            if (currentSession && currentSession.memberId === mem.id) {
+              currentSession.name = newName;
+              saveSession(currentSession);
+            }
+            editingMemberId = null;
+            commitState();
+            showToast(`Updated name to ${newName}`);
+          } else {
+            editingMemberId = null;
+            renderAll();
+          }
           return;
         }
         const memberId = e.target.getAttribute('data-del-member');
