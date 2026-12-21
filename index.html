@@ -146,6 +146,22 @@
             <span class="hidden sm:inline">Sync</span>
           </button>
 
+          <!-- 3.1 v4: Notification Bell (Left of 3-Line Menu) -->
+          <div class="relative shrink-0">
+            <button id="notifBtn" type="button" class="relative inline-flex items-center justify-center p-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Notifications" aria-label="Open notifications">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="notifCountBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-xs">0</span>
+            </button>
+            <div id="notifDropdown" class="hidden absolute right-0 mt-1.5 w-80 sm:w-96 max-h-[75vh] overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-xl z-40">
+              <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white">
+                <span class="text-xs sm:text-sm font-bold text-slate-900">Notifications</span>
+                <span id="notifHeaderMeta" class="text-[11px] text-slate-500">0 pending</span>
+              </div>
+              <div id="notifList" class="divide-y divide-slate-100"></div>
+            </div>
+          </div>
+          <!-- 3.1 v4 end -->
+
           <!-- Pinned 3-Line Corner Menu -->
           <div class="relative shrink-0">
             <button id="cornerMenuBtn" type="button" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Menu" aria-label="Open menu">
@@ -493,16 +509,24 @@
       <!-- 4.3: Bazar Entry Tab -->
       <section id="tab-bazarEntry" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-5 space-y-4">
+          <!-- 4.3 v2: Bazar For Member Dropdown -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-sm sm:text-base font-semibold text-slate-900">Bazar Entry List</h2>
-              <p class="text-xs text-slate-500">Entry will be saved strictly under <strong id="bazarEntryOwnerLabel" class="text-emerald-700">your name</strong></p>
+              <p id="bazarEntryHint" class="text-xs text-slate-500">Entry will be saved under <strong id="bazarEntryOwnerLabel" class="text-emerald-700">your name</strong></p>
             </div>
-            <div class="flex items-center gap-2">
-              <label for="bazarEntryDate" class="text-xs font-medium text-slate-600">Date:</label>
-              <input id="bazarEntryDate" type="date" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5">
+                <label for="bazarEntryMemberSelect" class="text-xs font-medium text-slate-600">Bazar For:</label>
+                <select id="bazarEntryMemberSelect" class="px-2.5 py-1.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label for="bazarEntryDate" class="text-xs font-medium text-slate-600">Date:</label>
+                <input id="bazarEntryDate" type="date" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
             </div>
           </div>
+          <!-- 4.3 v2 end -->
 
           <form id="bazarItemListForm" class="space-y-4">
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -557,6 +581,18 @@
               <tbody id="adminBazarByMemberBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+        </div>
+
+        <!-- 4.3 v2: Pending Bazar Approvals Card -->
+        <div id="pendingBazarCard" class="hidden bg-white rounded-2xl border border-amber-200 overflow-hidden">
+          <div class="px-4 sm:px-5 py-3 border-b border-amber-200 bg-amber-50/70 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-amber-900">Pending Bazar Approvals</h3>
+              <p class="text-[11px] text-amber-800/80">Added on someone else's name &mdash; totals update only after approval</p>
+            </div>
+            <span id="pendingBazarCount" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">0 pending</span>
+          </div>
+          <div id="pendingBazarList" class="divide-y divide-amber-100"></div>
         </div>
 
         <!-- Itemized Bazar Submissions Log -->
@@ -1050,6 +1086,7 @@
           bazars: [],
           bazarDetails: [],
           bazarActivity: [],
+          pendingBazars: [],
           others: { bua: 0, wifi: 0, service: 0, items: [] },
           othersActivity: [],
           paidEntries: [],
@@ -1085,6 +1122,7 @@
           bazars: [],
           bazarDetails: [],
           bazarActivity: [],
+          pendingBazars: [],
           others: {
             bua: 0,
             wifi: 0,
@@ -1159,6 +1197,7 @@
         if (!Array.isArray(s.bazars)) s.bazars = [];
         if (!Array.isArray(s.bazarDetails)) s.bazarDetails = [];
         if (!Array.isArray(s.bazarActivity)) s.bazarActivity = [];
+        if (!Array.isArray(s.pendingBazars)) s.pendingBazars = [];
         if (!s.monthKey || !/^\d{4}-\d{2}$/.test(s.monthKey)) {
           const now = new Date();
           s.monthKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
@@ -1353,6 +1392,7 @@
           bazars: state.bazars || [],
           bazarDetails: state.bazarDetails || [],
           bazarActivity: state.bazarActivity || [],
+          pendingBazars: state.pendingBazars || [],
           others: state.others || { bua: 0, wifi: 0, service: 0, items: [] },
           othersActivity: state.othersActivity || [],
           paidEntries: state.paidEntries || [],
@@ -1375,6 +1415,7 @@
         state.bazars = bucket.bazars || [];
         state.bazarDetails = bucket.bazarDetails || [];
         state.bazarActivity = bucket.bazarActivity || [];
+        state.pendingBazars = bucket.pendingBazars || [];
         state.others = bucket.others || { bua: 0, wifi: 0, service: 0, items: [] };
         state.othersActivity = bucket.othersActivity || [];
         state.paidEntries = bucket.paidEntries || [];
@@ -1460,6 +1501,7 @@
             bazars: state.bazars || [],
             bazarDetails: state.bazarDetails || [],
             bazarActivity: state.bazarActivity || [],
+            pendingBazars: state.pendingBazars || [],
             others: state.others || { bua: 0, wifi: 0, service: 0, items: [] },
             othersActivity: state.othersActivity || [],
             paidEntries: state.paidEntries || [],
@@ -1480,6 +1522,7 @@
           bazars: bucket.bazars || [],
           bazarDetails: bucket.bazarDetails || [],
           bazarActivity: bucket.bazarActivity || [],
+          pendingBazars: bucket.pendingBazars || [],
           others: bucket.others || { bua: 0, wifi: 0, service: 0, items: [] },
           othersActivity: bucket.othersActivity || [],
           paidEntries: bucket.paidEntries || [],
@@ -1918,6 +1961,125 @@
           filterSel.value = prevFilter;
         }
 
+        // 8.3 v5: Populate Bazar Entry "Bazar For" Dropdown (default to logged-in member)
+        const bazarEntrySel = document.getElementById('bazarEntryMemberSelect');
+        if (bazarEntrySel) {
+          const prevBazarFor = bazarEntrySel.value;
+          bazarEntrySel.innerHTML = state.members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+          if (prevBazarFor && state.members.some(m => m.id === prevBazarFor)) {
+            bazarEntrySel.value = prevBazarFor;
+          } else if (currentSession && currentSession.memberId && state.members.some(m => m.id === currentSession.memberId)) {
+            bazarEntrySel.value = currentSession.memberId;
+          }
+          updateBazarEntryHint();
+        }
+
+        // 8.3 v5: Render Pending Bazar Approvals Card & Notification Bell
+        const allPending = (vData.pendingBazars || []).filter(pb => pb.status !== 'approved' && pb.status !== 'rejected');
+        const isAdminUser = currentSession && currentSession.role === 'admin';
+        const myId = currentSession ? currentSession.memberId : '';
+        const visiblePending = isAdminUser
+          ? allPending
+          : allPending.filter(pb => pb.memberId === myId || pb.submittedById === myId);
+
+        const pendingCard = document.getElementById('pendingBazarCard');
+        const pendingListEl = document.getElementById('pendingBazarList');
+        const pendingCountEl = document.getElementById('pendingBazarCount');
+        if (pendingCard && pendingListEl && pendingCountEl) {
+          pendingCard.classList.toggle('hidden', visiblePending.length === 0);
+          pendingCountEl.textContent = `${visiblePending.length} pending`;
+          pendingListEl.innerHTML = [...visiblePending].reverse().map(pb => {
+            const targetName = getMemberName(pb.memberId);
+            const submitterName = pb.submittedByName || getMemberName(pb.submittedById);
+            const canApprove = myId && pb.memberId === myId;
+            const canDelete = (myId && pb.submittedById === myId) || isAdminUser;
+            const itemRows = (pb.items || []).map(it => `
+              <tr>
+                <td class="py-1 px-2 text-slate-800">${escapeHtml(it.name)}${it.remark ? ` <span class="text-[11px] text-slate-500">(${escapeHtml(it.remark)})</span>` : ''}</td>
+                <td class="py-1 px-2 text-right text-slate-600 whitespace-nowrap">${it.qty ? `${it.qty} ${escapeHtml(it.unit)}` : '—'}</td>
+                <td class="py-1 px-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtMoney(it.price)}</td>
+              </tr>
+            `).join('');
+            return `
+              <div class="p-3 sm:p-4 space-y-2.5 bg-amber-50/20">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="space-y-0.5">
+                    <div class="text-sm font-semibold text-slate-900">
+                      ${escapeHtml(targetName)}
+                      <span class="ml-1.5 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">Pending</span>
+                      <span class="text-xs font-normal text-slate-500 ml-1">&bull; ${escapeHtml(pb.date)}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-600">Added by <strong>${escapeHtml(submitterName)}</strong></div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-bold text-amber-800">${fmtMoney(pb.totalAmount)}</span>
+                    ${canApprove ? `<button type="button" data-approve-pending="${escapeHtml(pb.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Approve</button>` : ''}
+                    ${canApprove ? `<button type="button" data-reject-pending="${escapeHtml(pb.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer">Reject</button>` : ''}
+                    ${canDelete ? `<button type="button" data-delete-pending="${escapeHtml(pb.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 cursor-pointer">Delete</button>` : ''}
+                  </div>
+                </div>
+                <div class="border border-amber-200/80 rounded-xl overflow-hidden bg-white">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-amber-50/70 text-amber-900 text-[10px] uppercase tracking-wider border-b border-amber-200/70">
+                        <th class="py-1 px-2 font-semibold">Item</th>
+                        <th class="py-1 px-2 font-semibold text-right">Qty</th>
+                        <th class="py-1 px-2 font-semibold text-right">Price</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">${itemRows}</tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Notification Bell (checks ALL incoming/outgoing pending across active month)
+        const incomingApprovals = allPending.filter(pb => myId && pb.memberId === myId);
+        const myOutgoingPending = allPending.filter(pb => myId && pb.submittedById === myId);
+        const notifBadge = document.getElementById('notifCountBadge');
+        const notifMeta = document.getElementById('notifHeaderMeta');
+        const notifListEl = document.getElementById('notifList');
+        if (notifBadge && notifMeta && notifListEl) {
+          notifBadge.textContent = String(incomingApprovals.length);
+          notifBadge.classList.toggle('hidden', incomingApprovals.length === 0);
+          const totalNotifs = incomingApprovals.length + myOutgoingPending.length;
+          notifMeta.textContent = `${incomingApprovals.length} approval${incomingApprovals.length === 1 ? '' : 's'}`;
+          if (totalNotifs === 0) {
+            notifListEl.innerHTML = '<div class="py-8 px-4 text-center text-xs text-slate-400">No pending notifications.</div>';
+          } else {
+            const incomingHtml = [...incomingApprovals].reverse().map(pb => `
+              <div class="p-3 bg-rose-50/40 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-xs text-slate-800">
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold uppercase mr-1">Approval Needed</span>
+                    <strong>${escapeHtml(pb.submittedByName || getMemberName(pb.submittedById))}</strong> added <strong>${fmtMoney(pb.totalAmount)}</strong> bazar on your name (${escapeHtml(pb.date)}).
+                    ${pb.summaryNote ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(pb.summaryNote)}</div>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-approve-pending="${escapeHtml(pb.id)}" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Approve</button>
+                  <button type="button" data-reject-pending="${escapeHtml(pb.id)}" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer">Reject</button>
+                </div>
+              </div>
+            `).join('');
+            const outgoingHtml = [...myOutgoingPending].reverse().map(pb => `
+              <div class="p-3 bg-amber-50/30 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-xs text-slate-700">
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold uppercase mr-1">Pending</span>
+                    Your <strong>${fmtMoney(pb.totalAmount)}</strong> bazar for <strong>${escapeHtml(getMemberName(pb.memberId))}</strong> (${escapeHtml(pb.date)}) is waiting for approval.
+                  </div>
+                  <button type="button" data-delete-pending="${escapeHtml(pb.id)}" class="shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 cursor-pointer">Delete</button>
+                </div>
+              </div>
+            `).join('');
+            notifListEl.innerHTML = incomingHtml + outgoingHtml;
+          }
+        }
+        // 8.3 v5 end
+
         // Detailed Bazar Submissions (filtered by Bazar By)
         const detailsList = document.getElementById('bazarDetailsList');
         const allDetails = vData.bazarDetails || [];
@@ -2152,16 +2314,30 @@
         applyRolePermissions();
       }
 
+      function updateBazarEntryHint() {
+        const sel = document.getElementById('bazarEntryMemberSelect');
+        const hintEl = document.getElementById('bazarEntryHint');
+        const btnText = document.getElementById('saveBazarEntryBtnText');
+        if (!sel || !hintEl) return;
+        const selectedId = sel.value || (currentSession ? currentSession.memberId : '');
+        const selectedName = getMemberName(selectedId);
+        const isOther = currentSession && selectedId && selectedId !== currentSession.memberId && !editingBazarDetailId;
+        if (isOther) {
+          hintEl.innerHTML = `Needs approval from <strong id="bazarEntryOwnerLabel" class="text-amber-700">${escapeHtml(selectedName)}</strong> before adding to totals`;
+          if (btnText && !editingBazarDetailId) btnText.textContent = `Send to ${selectedName} for Approval`;
+        } else {
+          hintEl.innerHTML = `Entry will be saved directly under <strong id="bazarEntryOwnerLabel" class="text-emerald-700">${escapeHtml(selectedName)}</strong>`;
+          if (btnText && !editingBazarDetailId) btnText.textContent = 'Save My Bazar Entry';
+        }
+      }
+
       function applyRolePermissions() {
         const isAdmin = currentSession && currentSession.role === 'admin';
         const userBadge = document.getElementById('loggedInUserBadge');
         if (userBadge && currentSession) {
           userBadge.textContent = isAdmin ? `Admin: ${currentSession.name}` : `Member: ${currentSession.name}`;
         }
-        const ownerLabel = document.getElementById('bazarEntryOwnerLabel');
-        if (ownerLabel && currentSession) {
-          ownerLabel.textContent = currentSession.name;
-        }
+        updateBazarEntryHint();
         const othersOwnerLabel = document.getElementById('othersEntryOwnerLabel');
         const othersBySel = document.getElementById('othersFilterMember');
         if (othersOwnerLabel) {
@@ -2714,7 +2890,19 @@
       document.getElementById('summaryExportMenuBtn').addEventListener('click', (e) => {
         e.stopPropagation();
         document.getElementById('cornerMenuDropdown').classList.add('hidden');
+        document.getElementById('notifDropdown').classList.add('hidden');
         document.getElementById('summaryExportMenu').classList.toggle('hidden');
+      });
+      document.getElementById('notifBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('cornerMenuDropdown').classList.add('hidden');
+        document.getElementById('summaryExportMenu').classList.add('hidden');
+        document.getElementById('notifDropdown').classList.toggle('hidden');
+      });
+      document.getElementById('notifDropdown').addEventListener('click', (e) => {
+        if (!e.target.closest('[data-approve-pending],[data-reject-pending],[data-delete-pending]')) {
+          e.stopPropagation();
+        }
       });
       document.getElementById('downloadPdfBtn').addEventListener('click', () => {
         document.getElementById('summaryExportMenu').classList.add('hidden');
@@ -2740,6 +2928,7 @@
       document.getElementById('cornerMenuBtn').addEventListener('click', (e) => {
         e.stopPropagation();
         document.getElementById('summaryExportMenu').classList.add('hidden');
+        document.getElementById('notifDropdown').classList.add('hidden');
         document.getElementById('cornerMenuDropdown').classList.toggle('hidden');
       });
       document.getElementById('menuMembersBtn').addEventListener('click', () => {
@@ -2751,6 +2940,7 @@
       document.addEventListener('click', () => {
         document.getElementById('cornerMenuDropdown').classList.add('hidden');
         document.getElementById('summaryExportMenu').classList.add('hidden');
+        document.getElementById('notifDropdown').classList.add('hidden');
       });
       // 9.2 v2 end
 
@@ -2792,6 +2982,9 @@
 
       document.getElementById('bazarFilterMember').addEventListener('change', () => {
         renderAll();
+      });
+      document.getElementById('bazarEntryMemberSelect').addEventListener('change', () => {
+        updateBazarEntryHint();
       });
 
       function addMemberByName(name) {
@@ -2967,6 +3160,32 @@
           resetBazarEntryForm();
           commitState();
           showToast('Bazar entry updated');
+          return;
+        }
+
+        const targetMemberId = (document.getElementById('bazarEntryMemberSelect') && document.getElementById('bazarEntryMemberSelect').value)
+          ? document.getElementById('bazarEntryMemberSelect').value
+          : currentSession.memberId;
+
+        if (targetMemberId !== currentSession.memberId) {
+          if (!Array.isArray(target.pendingBazars)) target.pendingBazars = [];
+          target.pendingBazars.push({
+            id: uid('pb'),
+            date,
+            memberId: targetMemberId,
+            submittedById: currentSession.memberId,
+            submittedByName: currentSession.name,
+            items,
+            totalAmount,
+            summaryNote,
+            status: 'pending',
+            createdAt: Date.now()
+          });
+          resetBazarEntryForm();
+          const bSel = document.getElementById('bazarEntryMemberSelect');
+          if (bSel) bSel.value = currentSession.memberId;
+          commitState();
+          showToast(`Sent ৳${totalAmount} bazar to ${getMemberName(targetMemberId)} for approval`);
           return;
         }
 
@@ -3318,6 +3537,73 @@
           mTarget.paidEntries = (mTarget.paidEntries || []).filter(x => x.id !== paidEntryId);
           commitState();
           showToast('Paid entry deleted');
+          return;
+        }
+        const approvePendingId = e.target.getAttribute('data-approve-pending');
+        if (approvePendingId) {
+          const mTarget = getEditableTarget();
+          if (!Array.isArray(mTarget.pendingBazars)) mTarget.pendingBazars = [];
+          const pb = mTarget.pendingBazars.find(x => x.id === approvePendingId);
+          if (pb) {
+            if (!currentSession || currentSession.memberId !== pb.memberId) {
+              showToast('Only the assigned member can approve this bazar');
+              return;
+            }
+            if (!Array.isArray(mTarget.bazarDetails)) mTarget.bazarDetails = [];
+            if (!Array.isArray(mTarget.bazars)) mTarget.bazars = [];
+            const detailId = uid('bd');
+            mTarget.bazarDetails.push({
+              id: detailId,
+              date: pb.date,
+              memberId: pb.memberId,
+              items: pb.items || [],
+              totalAmount: pb.totalAmount
+            });
+            mTarget.bazars.push({
+              id: uid('bz'),
+              detailId,
+              date: pb.date,
+              memberId: pb.memberId,
+              amount: pb.totalAmount,
+              note: pb.summaryNote || 'Approved bazar'
+            });
+            mTarget.pendingBazars = mTarget.pendingBazars.filter(x => x.id !== approvePendingId);
+            logBazarActivity('Approved', `${getMemberName(pb.memberId)} (${pb.date}): ৳${pb.totalAmount} (added by ${pb.submittedByName || getMemberName(pb.submittedById)})`);
+            commitState();
+            showToast(`Approved ৳${pb.totalAmount} bazar!`);
+          }
+          return;
+        }
+        const rejectPendingId = e.target.getAttribute('data-reject-pending');
+        if (rejectPendingId) {
+          const mTarget = getEditableTarget();
+          const pb = (mTarget.pendingBazars || []).find(x => x.id === rejectPendingId);
+          if (pb) {
+            if (!currentSession || currentSession.memberId !== pb.memberId) {
+              showToast('Only the assigned member can reject this bazar');
+              return;
+            }
+            mTarget.pendingBazars = (mTarget.pendingBazars || []).filter(x => x.id !== rejectPendingId);
+            logBazarActivity('Rejected', `${getMemberName(pb.memberId)} (${pb.date}): ৳${pb.totalAmount} (added by ${pb.submittedByName || getMemberName(pb.submittedById)})`);
+            commitState();
+            showToast('Pending bazar rejected');
+          }
+          return;
+        }
+        const deletePendingId = e.target.getAttribute('data-delete-pending');
+        if (deletePendingId) {
+          const mTarget = getEditableTarget();
+          const pb = (mTarget.pendingBazars || []).find(x => x.id === deletePendingId);
+          if (pb) {
+            const isAdminNow = currentSession && currentSession.role === 'admin';
+            if (!isAdminNow && (!currentSession || currentSession.memberId !== pb.submittedById)) {
+              showToast('Only the submitter can delete this pending bazar');
+              return;
+            }
+            mTarget.pendingBazars = (mTarget.pendingBazars || []).filter(x => x.id !== deletePendingId);
+            commitState();
+            showToast('Pending bazar deleted');
+          }
           return;
         }
         const restoreTrashId = e.target.getAttribute('data-restore-trash');
