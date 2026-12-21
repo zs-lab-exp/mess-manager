@@ -152,10 +152,14 @@
               <i data-lucide="bell" class="w-5 h-5"></i>
               <span id="notifCountBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-xs">0</span>
             </button>
-            <div id="notifDropdown" class="hidden absolute right-0 mt-1.5 w-80 sm:w-96 max-h-[75vh] overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-xl z-40">
-              <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white">
-                <span class="text-xs sm:text-sm font-bold text-slate-900">Notifications</span>
-                <span id="notifHeaderMeta" class="text-[11px] text-slate-500">0 pending</span>
+            <!-- 3.1 v5: Responsive Mobile Notification Panel + Browser Notification Permission -->
+            <div id="notifDropdown" class="hidden fixed left-3 right-3 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-1.5 sm:w-96 max-h-[78vh] overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-xl z-50">
+              <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2 sticky top-0 bg-white z-10">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900">Notifications</span>
+                  <span id="notifHeaderMeta" class="text-[11px] text-slate-500">0 pending</span>
+                </div>
+                <button id="enableNotifBtn" type="button" class="hidden shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 cursor-pointer">Enable Alerts</button>
               </div>
               <div id="notifList" class="divide-y divide-slate-100"></div>
             </div>
@@ -2040,6 +2044,30 @@
         const myOutgoingPending = allPending.filter(pb => myId && pb.submittedById === myId);
         const notifBadge = document.getElementById('notifCountBadge');
         const notifMeta = document.getElementById('notifHeaderMeta');
+        // Update Enable Alerts button visibility & fire browser notification for new approvals
+        const enableNotifBtn = document.getElementById('enableNotifBtn');
+        if (enableNotifBtn && 'Notification' in window) {
+          enableNotifBtn.classList.toggle('hidden', Notification.permission === 'granted');
+        }
+        try {
+          if ('Notification' in window && Notification.permission === 'granted' && incomingApprovals.length > 0) {
+            const seenKey = 'mess_seen_notifs_' + (myId || 'anon');
+            const seenIds = JSON.parse(localStorage.getItem(seenKey) || '[]');
+            const seenSet = new Set(Array.isArray(seenIds) ? seenIds : []);
+            let changed = false;
+            incomingApprovals.forEach(pb => {
+              if (!seenSet.has(pb.id)) {
+                seenSet.add(pb.id);
+                changed = true;
+                new Notification('MessManager — Bazar Approval Needed', {
+                  body: `${pb.submittedByName || getMemberName(pb.submittedById)} added ${fmtMoney(pb.totalAmount)} bazar on your name (${pb.date}).`
+                });
+              }
+            });
+            if (changed) localStorage.setItem(seenKey, JSON.stringify([...seenSet].slice(-100)));
+          }
+        } catch (e) {}
+
         const notifListEl = document.getElementById('notifList');
         if (notifBadge && notifMeta && notifListEl) {
           notifBadge.textContent = String(incomingApprovals.length);
@@ -2049,14 +2077,39 @@
           if (totalNotifs === 0) {
             notifListEl.innerHTML = '<div class="py-8 px-4 text-center text-xs text-slate-400">No pending notifications.</div>';
           } else {
+            const renderNotifItemsTable = (items) => {
+              if (!Array.isArray(items) || !items.length) return '';
+              const rows = items.map(it => `
+                <tr>
+                  <td class="py-1 px-2 text-slate-800">${escapeHtml(it.name)}${it.remark ? ` <span class="text-[10px] text-slate-500">(${escapeHtml(it.remark)})</span>` : ''}</td>
+                  <td class="py-1 px-2 text-right text-slate-600 whitespace-nowrap">${it.qty ? `${it.qty} ${escapeHtml(it.unit)}` : '—'}</td>
+                  <td class="py-1 px-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtMoney(it.price)}</td>
+                </tr>
+              `).join('');
+              return `
+                <div class="border border-slate-200 rounded-lg overflow-hidden bg-white mt-1.5">
+                  <table class="w-full text-left border-collapse text-[11px]">
+                    <thead>
+                      <tr class="bg-slate-50 text-slate-500 text-[10px] uppercase tracking-wider border-b border-slate-200">
+                        <th class="py-1 px-2 font-semibold">Item</th>
+                        <th class="py-1 px-2 font-semibold text-right">Qty</th>
+                        <th class="py-1 px-2 font-semibold text-right">Price</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">${rows}</tbody>
+                  </table>
+                </div>
+              `;
+            };
             const incomingHtml = [...incomingApprovals].reverse().map(pb => `
               <div class="p-3 bg-rose-50/40 space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="text-xs text-slate-800">
-                    <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold uppercase mr-1">Approval Needed</span>
-                    <strong>${escapeHtml(pb.submittedByName || getMemberName(pb.submittedById))}</strong> added <strong>${fmtMoney(pb.totalAmount)}</strong> bazar on your name (${escapeHtml(pb.date)}).
-                    ${pb.summaryNote ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(pb.summaryNote)}</div>` : ''}
+                <div class="text-xs text-slate-800">
+                  <div class="flex items-center justify-between gap-2 mb-0.5">
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold uppercase">Approval Needed</span>
+                    <span class="text-xs font-bold text-rose-700">${fmtMoney(pb.totalAmount)}</span>
                   </div>
+                  <strong>${escapeHtml(pb.submittedByName || getMemberName(pb.submittedById))}</strong> added bazar on your name (${escapeHtml(pb.date)}).
+                  ${renderNotifItemsTable(pb.items)}
                 </div>
                 <div class="flex items-center gap-2">
                   <button type="button" data-approve-pending="${escapeHtml(pb.id)}" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Approve</button>
@@ -2073,6 +2126,7 @@
                   </div>
                   <button type="button" data-delete-pending="${escapeHtml(pb.id)}" class="shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 cursor-pointer">Delete</button>
                 </div>
+                ${renderNotifItemsTable(pb.items)}
               </div>
             `).join('');
             notifListEl.innerHTML = incomingHtml + outgoingHtml;
@@ -2902,6 +2956,23 @@
       document.getElementById('notifDropdown').addEventListener('click', (e) => {
         if (!e.target.closest('[data-approve-pending],[data-reject-pending],[data-delete-pending]')) {
           e.stopPropagation();
+        }
+      });
+      document.getElementById('enableNotifBtn').addEventListener('click', async () => {
+        if (!('Notification' in window)) {
+          showToast('Browser notifications not supported on this device');
+          return;
+        }
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm === 'granted') {
+            document.getElementById('enableNotifBtn').classList.add('hidden');
+            showToast('Browser notifications enabled!');
+          } else {
+            showToast('Notification permission denied');
+          }
+        } catch (e) {
+          showToast('Could not enable notifications');
         }
       });
       document.getElementById('downloadPdfBtn').addEventListener('click', () => {
@@ -3773,6 +3844,8 @@
       function saveSession(sess) {
         viewingMonthKey = null;
         currentSession = sess;
+        const bSelReset = document.getElementById('bazarEntryMemberSelect');
+        if (bSelReset) bSelReset.value = (sess && sess.memberId) ? sess.memberId : '';
         const json = sess ? JSON.stringify(sess) : '';
         try {
           if (sess) localStorage.setItem(SESSION_KEY, json);
